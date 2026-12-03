@@ -51,7 +51,7 @@
   var today = todayISO();
   var S = load();
   var auth = loadAuth();
-  var ui = { tab: 'today', subject: sessionGet('subject') || D.subjects[0].name, ask: {}, answers: {}, backupCode: '', restoreMsg: null };
+  var ui = { tab: 'today', subject: sessionGet('subject') || D.subjects[0].name, ask: {}, answers: {}, kp: {}, backupCode: '', restoreMsg: null };
 
   // ---------- storage ----------
   // Every editable value is an item: 'tick:<chapterId>' (date string) or 'test:<testId>' (mark).
@@ -522,15 +522,38 @@
       (done ? 'Done – tap to undo: ' : 'Mark done: ') + esc(c.name) + '">✓</button>';
   }
 
+  // Tapping the chapter text (not the tick) opens its key points. Shown/hidden in place, no re-render.
+  function kpAttrs(c) {
+    return ' data-kp="' + c.id + '" role="button" tabindex="0" aria-expanded="' + !!ui.kp[c.id] + '"';
+  }
+
+  function kpHint() {
+    return '<div class="kp-hint">📌 Key points <span class="kp-arrow" aria-hidden="true">▾</span></div>';
+  }
+
+  function kpList(c) {
+    var items = (c.points || []).map(function (p) {
+      var star = p.indexOf('⭐') === 0;
+      return '<li' + (star ? ' class="star"' : '') + '>' + esc(star ? p.replace(/^⭐\s*/, '') : p) + '</li>';
+    }).join('');
+    return '<ul class="kp-list" data-kplist="' + c.id + '"' + (ui.kp[c.id] ? '' : ' hidden') + '>' + items + '</ul>';
+  }
+
+  function toggleKeyPoints(id) {
+    ui.kp[id] = !ui.kp[id];
+    document.querySelectorAll('[data-kp="' + id + '"]').forEach(function (el) { el.setAttribute('aria-expanded', String(!!ui.kp[id])); });
+    document.querySelectorAll('[data-kplist="' + id + '"]').forEach(function (el) { el.hidden = !ui.kp[id]; });
+  }
+
   function chapterCard(c, extra) {
     var done = isDone(c.id);
     var meta = [esc(c.marks)];
     if (extra) meta.push(extra);
     if (done) meta.push('✅ done ' + esc(fmtShort(S.done[c.id])));
     return '<div class="card chap big' + (done ? ' is-done' : '') + '" style="--c:' + color(c.subject) + '">' +
-      '<div class="body"><span class="tag">' + esc(short(c.subject)) + '</span>' +
+      '<div class="body"' + kpAttrs(c) + '><span class="tag">' + esc(short(c.subject)) + '</span>' +
       '<div class="name">' + esc(c.name) + '</div>' +
-      '<div class="meta">' + meta.join(' · ') + '</div></div>' + tickButton(c) + '</div>';
+      '<div class="meta">' + meta.join(' · ') + '</div>' + kpHint() + '</div>' + tickButton(c) + kpList(c) + '</div>';
   }
 
   function paperCard(t) {
@@ -614,7 +637,7 @@
 
   function viewChapters() {
     var subj = SUBJ[ui.subject] ? ui.subject : D.subjects[0].name;
-    var h = '<header class="pagehead"><h1>Chapters</h1><p>Tap ✓ when a chapter is done.</p>' + syncLine() + '</header>';
+    var h = '<header class="pagehead"><h1>Chapters</h1><p>Tap a chapter for its key points. Tap ✓ when it is done.</p>' + syncLine() + '</header>';
     h += '<div class="chips" role="group" aria-label="Subject">';
     D.subjects.forEach(function (s) {
       var list = D.chapters.filter(function (c) { return c.subject === s.name; });
@@ -636,12 +659,12 @@
       var isD = isDone(c.id);
       var open = !!ui.ask[c.id];
       h += '<div class="card chapter-item' + (isD ? ' is-done' : '') + '" style="--c:' + color(c.subject) + '">' +
-        '<div class="top"><div class="body">' +
+        '<div class="top"><div class="body"' + kpAttrs(c) + '>' +
         '<span class="tag">' + esc(short(c.subject)) + '</span>' + (s.board ? '' : '<span class="badge">school exam</span>') +
         '<div class="name" style="font-weight:700;font-size:18px">' + esc(c.name) + '</div>' +
         '<div class="small muted">' + (s.board ? 'Board marks (about): ' : '') + esc(c.marks) + '</div>' +
         '<div class="small muted">📅 Study on ' + esc(c.studyOn) + (isD ? ' · ✅ done ' + esc(fmtShort(S.done[c.id])) : '') + '</div>' +
-        '</div>' + tickButton(c) + '</div>' +
+        kpHint() + '</div>' + tickButton(c) + '</div>' + kpList(c) +
         '<div class="row-actions"><button type="button" class="askbtn" data-ask="' + c.id + '" aria-expanded="' + open + '">' +
         (open ? 'Hide questions' : '❓ Ask me') + '</button></div>' +
         (open ? askBox(c) : '') + '</div>';
@@ -741,8 +764,10 @@
       h += '<div class="barrow" style="--c:' + color(s.name) + '"><div class="lab"><span>' + esc(s.name) + '</span><span>' +
         fmtMarks(covered) + ' / ' + s.outOf + ' · ' + pct + '%</span></div><div class="bar"><i style="width:' + pct + '%"></i></div></div>';
     });
+    var frenchTotal = D.chapters.filter(function (c) { return c.subject === 'French'; })
+      .reduce(function (a, c) { return a + c.mid; }, 0);
     h += '<p class="note">Approximate theory marks of the ticked chapters (middle of each "about" range). Out of 80; AI out of 50 theory. ' +
-      'French chapters add up to about 59 – the 10 reading and 10 short-writing marks are not chapters.</p></div>';
+      'French chapters add up to about ' + fmtMarks(frenchTotal) + ' (a rough guide – only 5 of the 8 grammar topics come); the reading and short-writing marks are not chapters.</p></div>';
 
     h += '<h2 class="section">🎓 Board exams 2027</h2><div class="card"><ul class="countdown">';
     D.boards.forEach(function (b) {
@@ -939,9 +964,10 @@
 
   // ---------- events ----------
   document.addEventListener('click', function (e) {
-    var el = e.target.closest('[data-tick],[data-ask],[data-answers],[data-subj],[data-action]');
+    var el = e.target.closest('[data-tick],[data-kp],[data-ask],[data-answers],[data-subj],[data-action]');
     if (!el) return;
     if (el.hasAttribute('data-tick')) { toggleTick(el.getAttribute('data-tick')); return; }
+    if (el.hasAttribute('data-kp')) { toggleKeyPoints(el.getAttribute('data-kp')); return; }
     if (el.hasAttribute('data-ask')) {
       var id = el.getAttribute('data-ask');
       ui.ask[id] = !ui.ask[id];
@@ -967,6 +993,13 @@
     else if (action === 'restore') doRestore();
     else if (action === 'logout') doLogout();
     else if (action === 'relogin') doLogout(true);
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-kp]')) {
+      e.preventDefault();
+      toggleKeyPoints(e.target.getAttribute('data-kp'));
+    }
   });
 
   document.addEventListener('submit', function (e) {

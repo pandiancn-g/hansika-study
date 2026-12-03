@@ -1,0 +1,328 @@
+"""Export the December chapter tracker workbook to website/data.js.
+
+Usage (from anywhere):
+    python website/build_data.py [path-to-xlsx]
+
+Reads the workbook only (never writes to it) and regenerates data.js next to
+this script. Chapter ids are a short hash of subject + chapter name, so ticks
+saved on the phone survive a rebuild as long as the chapter name is unchanged.
+Key points for each chapter come from key_points.py; chapters missing from the
+workbook are added from EXTRA_CHAPTERS below.
+"""
+
+import datetime as dt
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+
+import openpyxl
+
+from key_points import KEY_POINTS
+
+HERE = Path(__file__).resolve().parent
+DEFAULT_XLSX = HERE.parent / "Hansika-Chapter-Tracker-December-v10.xlsx"
+OUT = HERE / "data.js"
+
+CHAPTER_HEADER_ROW = 15
+
+SUBJECTS = [
+    # name, short label, CBSE board subject?, theory marks the chapters add up to
+    ("Mathematics", "Maths", True, 80),
+    ("Science", "Science", True, 80),
+    ("Social Science", "Social Sci", True, 80),
+    ("English", "English", True, 80),
+    ("French", "French", True, 80),
+    ("AI", "AI", True, 50),
+    ("Arabic", "Arabic", False, None),
+    ("MSCS", "MSCS", False, None),
+    ("MST", "MST", False, None),
+]
+EXPECTED_COUNTS = {
+    "Mathematics": 14, "Science": 13, "Social Science": 22, "English": 32,
+    "French": 18, "AI": 12, "Arabic": 4, "MSCS": 3, "MST": 3,
+}
+PLAN_SUBJECT_ALIASES = {"Maths": "Mathematics"}
+
+FALLBACK_BOARDS = [
+    ("Mathematics", "2027-02-17"), ("Science", "2027-02-22"), ("AI", "2027-02-24"),
+    ("English", "2027-02-26"), ("French", "2027-03-06"), ("Social Science", "2027-03-08"),
+]
+
+SEP = " \u2013 "  # " – " as used in the Daily plan text
+
+# Chapters not in the workbook. Each goes just before `before` (same subject) in
+# the chapter list, and before it in the day's list when both fall on one day.
+EXTRA_CHAPTERS = [
+    {
+        "subject": "French", "name": "Leçon 1 La rentrée", "before": "Leçon 2 Après le bac",
+        "marks": "2–3 marks", "mid": 2.5, "studyOn": "4 Dec", "due": "2026-12-04",
+        "ask": [
+            "What is 'la rentrée'? (going back to school in September after the summer holidays)",
+            "What is the last class of the lycée called? (la terminale)",
+            "Show me the textbook exercises for this lesson done in your notebook.",
+        ],
+    },
+    {
+        "subject": "French", "name": "Leçon 9 C'est la fête", "before": "Leçon 10 Vive la République",
+        "marks": "2–3 marks", "mid": 2.5, "studyOn": "26 Dec", "due": "2026-12-26",
+        "ask": [
+            "Say 'Christmas' and 'New Year's Day' in French. (Noël; le jour de l'An)",
+            "What do French people eat on la Chandeleur? (crêpes – on 2 February)",
+            "Show me the textbook exercises for this lesson done in your notebook.",
+        ],
+    },
+]
+
+
+def iso(value):
+    if isinstance(value, dt.datetime):
+        value = value.date()
+    if not isinstance(value, dt.date):
+        raise ValueError(f"expected a date, got {value!r}")
+    return value.isoformat()
+
+
+def chapter_id(subject, name):
+    return "c" + hashlib.sha1(f"{subject}|{name}".encode("utf-8")).hexdigest()[:8]
+
+
+def split_answers(text):
+    """Split one question into [text, is_answer] segments.
+
+    A top-level bracket group counts as an answer when it ends the question or
+    is followed by a new sentence (capital letter), e.g. "(−b/a) And the
+    product? (c/a)". Groups followed by lowercase text or a comma, such as
+    "√2 (or √3) is irrational" or "Jallianwala Bagh (1919),", stay as text.
+    """
+    groups, depth, start = [], 0, None
+    for i, ch in enumerate(text):
+        if ch == "(":
+            if depth == 0:
+                start = i
+            depth += 1
+        elif ch == ")" and depth:
+            depth -= 1
+            if depth == 0:
+                groups.append((start, i + 1))
+    segments, pos = [], 0
+    for s, e in groups:
+        after = text[e:].lstrip()
+        if after and not after[0].isupper():
+            continue
+        if s > pos:
+            segments.append([text[pos:s].strip(), 0])
+        segments.append([text[s + 1:e - 1].strip(), 1])
+        pos = e
+    if pos < len(text):
+        rest = text[pos:].strip()
+        if rest:
+            segments.append([rest, 0])
+    return segments
+
+
+def parse_ask(cell):
+    questions = []
+    for line in str(cell or "").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        line = re.sub(r"^[•\-]\s*", "", line)
+        questions.append(split_answers(line))
+    return questions
+
+
+def read_chapters(ws):
+    header = [c.value for c in ws[CHAPTER_HEADER_ROW]]
+    assert header[0] == "Subject" and header[1] == "Chapter", header
+    known = {s[0] for s in SUBJECTS}
+    chapters, headings = [], {}
+    current_heading = None
+    for row in ws.iter_rows(min_row=CHAPTER_HEADER_ROW + 1, values_only=True):
+        a, b, c, d, e, f, g, h = (list(row) + [None] * 8)[:8]
+        if a is None and b is None:
+            continue
+        if b is None:
+            m = re.search(r"\((\d+) items\)\s*$", str(a))
+            if m:
+                current_heading = str(a)
+                headings[current_heading] = int(m.group(1))
+            continue
+        subject = str(a).strip()
+        if subject not in known:
+            raise ValueError(f"unknown subject {subject!r} under {current_heading!r}")
+        name = str(b).strip()
+        chapters.append({
+            "id": chapter_id(subject, name),
+            "subject": subject,
+            "name": name,
+            "marks": str(c or "").strip(),
+            "ask": parse_ask(d),
+            "studyOn": str(e or "").strip(),
+            "due": iso(g),
+            "mid": float(h or 0),
+        })
+    counts = {}
+    for ch in chapters:
+        counts[ch["subject"]] = counts.get(ch["subject"], 0) + 1
+    assert counts == EXPECTED_COUNTS, counts
+    assert sorted(headings.values()) == sorted(EXPECTED_COUNTS.values()), headings
+    ids = [ch["id"] for ch in chapters]
+    assert len(set(ids)) == len(ids), "duplicate chapter ids"
+    for ch in chapters:
+        assert len(ch["ask"]) == 3, (ch["name"], ch["ask"])
+    return chapters
+
+
+def add_extra_chapters(chapters):
+    for extra in EXTRA_CHAPTERS:
+        keys = [(ch["subject"], ch["name"]) for ch in chapters]
+        assert (extra["subject"], extra["name"]) not in keys, f"already in workbook: {extra['name']}"
+        pos = keys.index((extra["subject"], extra["before"]))
+        ask = [split_answers(q) for q in extra["ask"]]
+        assert len(ask) == 3, extra["name"]
+        chapters.insert(pos, {
+            "id": chapter_id(extra["subject"], extra["name"]),
+            "subject": extra["subject"],
+            "name": extra["name"],
+            "marks": extra["marks"],
+            "ask": ask,
+            "studyOn": extra["studyOn"],
+            "due": extra["due"],
+            "mid": float(extra["mid"]),
+        })
+    ids = [ch["id"] for ch in chapters]
+    assert len(set(ids)) == len(ids), "duplicate chapter ids"
+
+
+def add_key_points(chapters):
+    unused = {(s, n) for s, by_name in KEY_POINTS.items() for n in by_name}
+    for ch in chapters:
+        key = (ch["subject"], ch["name"])
+        points = KEY_POINTS.get(ch["subject"], {}).get(ch["name"])
+        assert points and 4 <= len(points) <= 7, f"need 4-7 key points: {key}"
+        assert all(isinstance(p, str) and p.strip() for p in points), key
+        ch["points"] = points
+        unused.discard(key)
+    assert not unused, f"key points for unknown chapters: {sorted(unused)}"
+
+
+def read_tests(ws):
+    tests = []
+    for row in ws.iter_rows(min_row=5, values_only=True):
+        a, b, c, d, e, f, g = (list(row) + [None] * 7)[:7]
+        if not b:
+            continue
+        tests.append({
+            "id": f"t{len(tests) + 1}",
+            "date": iso(g),
+            "subject": str(b).strip(),
+            "chapters": str(c or "").strip(),
+            "outOf": int(e),
+        })
+    assert len(tests) == 9, len(tests)
+    return tests
+
+
+def read_plan(ws, chapters, tests):
+    by_name = {(ch["subject"], ch["name"]): ch for ch in chapters}
+    tests_by_date = {}
+    for t in tests:
+        tests_by_date.setdefault(t["date"], []).append(t["id"])
+    note = str(ws["A2"].value or "").strip()
+    days = []
+    for row in ws.iter_rows(min_row=5, values_only=True):
+        a, _hours, c, d = (list(row) + [None] * 4)[:4]
+        if not d:
+            continue
+        date = iso(d)
+        chapter_ids, test_ids = [], []
+        for line in str(c or "").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            if line.startswith("PAPER"):
+                found = tests_by_date.get(date)
+                assert found, f"{date}: paper line without a test: {line}"
+                test_ids.extend(t for t in found if t not in test_ids)
+                continue
+            subj, _, name = line.partition(SEP)
+            subj = PLAN_SUBJECT_ALIASES.get(subj.strip(), subj.strip())
+            ch = by_name.get((subj, name.strip()))
+            assert ch, f"{date}: plan line does not match a chapter: {line}"
+            if ch["id"] not in chapter_ids:
+                chapter_ids.append(ch["id"])
+        for ch in chapters:
+            if ch["due"] == date and ch["id"] not in chapter_ids:
+                chapter_ids.append(ch["id"])
+        for extra in EXTRA_CHAPTERS:
+            eid = chapter_id(extra["subject"], extra["name"])
+            bid = chapter_id(extra["subject"], extra["before"])
+            if eid in chapter_ids and bid in chapter_ids:
+                chapter_ids.remove(eid)
+                chapter_ids.insert(chapter_ids.index(bid), eid)
+        days.append({
+            "date": date,
+            "label": str(a).strip(),
+            "chapters": chapter_ids,
+            "tests": test_ids,
+        })
+    dates = [x["date"] for x in days]
+    assert dates == sorted(dates) and len(dates) == 29, dates
+    return days, note
+
+
+def read_boards(wb):
+    boards = []
+    try:
+        ws = wb["Dashboard"]
+        for row in ws.iter_rows(min_row=26, max_row=31, min_col=7, max_col=8, values_only=True):
+            subject, formula = row
+            m = re.match(r"=DATE\((\d+),(\d+),(\d+)\)", str(formula or ""))
+            if subject and m:
+                y, mo, d = map(int, m.groups())
+                boards.append({"subject": subject, "date": dt.date(y, mo, d).isoformat()})
+    except KeyError:
+        pass
+    if len(boards) != 6:
+        boards = [{"subject": s, "date": d} for s, d in FALLBACK_BOARDS]
+    return sorted(boards, key=lambda b: b["date"])
+
+
+def main():
+    xlsx = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_XLSX
+    wb = openpyxl.load_workbook(xlsx, read_only=False, data_only=False)
+    chapters = read_chapters(wb["Chapters"])
+    add_extra_chapters(chapters)
+    add_key_points(chapters)
+    tests = read_tests(wb["Test marks"])
+    plan, plan_note = read_plan(wb["Daily plan"], chapters, tests)
+    boards = read_boards(wb)
+
+    data = {
+        "student": "Hansika",
+        "generated": dt.date.today().isoformat(),
+        "planNote": plan_note,
+        "subjects": [
+            {"name": n, "short": s, "board": b, "outOf": o} for n, s, b, o in SUBJECTS
+        ],
+        "chapters": chapters,
+        "plan": plan,
+        "tests": tests,
+        "boards": boards,
+    }
+    body = json.dumps(data, ensure_ascii=False, indent=1)
+    OUT.write_text(
+        "// Generated by build_data.py from the chapter tracker workbook. Do not edit by hand.\n"
+        f"window.STUDY_DATA = {body};\n",
+        encoding="utf-8",
+    )
+    empty_days = [d["date"] for d in plan if not any(c["due"] == d["date"] for c in chapters)]
+    print(f"Wrote {OUT}")
+    print(f"  {len(chapters)} chapters, {len(plan)} plan days, {len(tests)} tests, {len(boards)} board exams")
+    print(f"  plan days with no chapter due: {empty_days or 'none'}")
+
+
+if __name__ == "__main__":
+    main()

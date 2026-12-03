@@ -95,7 +95,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "3 Dec",
    "due": "2026-12-03",
-   "mid": 6.0
+   "mid": 6.0,
+   "points": [
+    "Fundamental Theorem of Arithmetic: every composite number is a product of primes in exactly one way.",
+    "Find HCF and LCM by prime factorisation – show the factor tree.",
+    "HCF × LCM = product of the two numbers (works for two numbers only).",
+    "⭐ Prove √2, √3 or √5 is irrational by contradiction – 3-mark favourite.",
+    "Prove 3 + 2√5 or 5 − √3 is irrational using 'rational ± irrational = irrational'.",
+    "Can 6ⁿ end in 0? No – it needs 5 as a prime factor (classic 2-marker)."
+   ]
   },
   {
    "id": "c8de9e08c",
@@ -140,7 +148,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "5 Dec",
    "due": "2026-12-05",
-   "mid": 3.5
+   "mid": 3.5,
+   "points": [
+    "Zero of p(x) = value of x where p(x) = 0; on a graph, where the curve cuts the x-axis.",
+    "Count zeroes from a graph: linear up to 1, quadratic up to 2, cubic up to 3 (MCQ).",
+    "⭐ For ax² + bx + c: α + β = −b/a and αβ = c/a.",
+    "Find zeroes by splitting the middle term, then verify the sum and product.",
+    "Form a quadratic from sum S and product P: k(x² − Sx + P).",
+    "Find α² + β² or 1/α + 1/β using only the sum and product (2–3 marks)."
+   ]
   },
   {
    "id": "c4888d8c5",
@@ -185,7 +201,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "7–9 Dec",
    "due": "2026-12-09",
-   "mid": 5.5
+   "mid": 5.5,
+   "points": [
+    "a₁/a₂ ≠ b₁/b₂ → one solution (lines intersect, consistent).",
+    "a₁/a₂ = b₁/b₂ ≠ c₁/c₂ → no solution (parallel); all three equal → infinitely many (coincident).",
+    "Find k for no / unique / infinite solutions using these ratios (MCQ or 2 marks).",
+    "Graphical method: plot 2–3 points per line and read the meeting point.",
+    "Solve by substitution and elimination (cross-multiplication is not in the syllabus).",
+    "⭐ Word problems: ages, fractions, two-digit numbers, boat and stream, fares – 3 to 5 marks."
+   ]
   },
   {
    "id": "c1fcb60b6",
@@ -222,7 +246,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "10–11 Dec",
    "due": "2026-12-11",
-   "mid": 5.5
+   "mid": 5.5,
+   "points": [
+    "Standard form ax² + bx + c = 0 with a ≠ 0; check whether an equation is quadratic.",
+    "Solve by factorisation (splitting the middle term).",
+    "⭐ Quadratic formula: x = [−b ± √(b² − 4ac)] / 2a.",
+    "Discriminant D = b² − 4ac: D > 0 two different roots, D = 0 equal roots, D < 0 no real roots.",
+    "Find k for equal roots by putting D = 0 – very common 2-marker.",
+    "Word problems: area of a field, speed and time, consecutive numbers, ages (4–5 marks)."
+   ]
   },
   {
    "id": "ce6dd74ff",
@@ -259,7 +291,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "14 Dec",
    "due": "2026-12-14",
-   "mid": 4.5
+   "mid": 4.5,
+   "points": [
+    "AP: each term differs by the same common difference d = a₂ − a₁.",
+    "⭐ nth term: aₙ = a + (n − 1)d; nth term from the end: l − (n − 1)d.",
+    "⭐ Sum: Sₙ = n/2 [2a + (n − 1)d] = n/2 (a + l).",
+    "aₙ = Sₙ − Sₙ₋₁ when the sum formula is given.",
+    "Classics: how many 3-digit numbers are divisible by 7; which term is the first negative one.",
+    "Real-life sums: savings, logs stacked in rows, seats in rows – often a 4-mark case study."
+   ]
   },
   {
    "id": "c11374bc9",
@@ -296,7 +336,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "16 Dec",
    "due": "2026-12-16",
-   "mid": 8.5
+   "mid": 8.5,
+   "points": [
+    "Similar triangles: corresponding angles equal and corresponding sides in the same ratio.",
+    "⭐ Basic Proportionality Theorem (Thales): learn the full proof – 3 to 5 marks.",
+    "Converse of BPT: if a line divides two sides in the same ratio, it is parallel to the third side.",
+    "Similarity criteria: AA (AAA), SSS, SAS – say which one you used.",
+    "Use similarity to find missing sides, e.g. shadow and pole height questions.",
+    "Draw a neat labelled figure – marks are given for it."
+   ]
   },
   {
    "id": "c35528d65",
@@ -333,7 +381,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "18 Dec",
    "due": "2026-12-18",
-   "mid": 6.0
+   "mid": 6.0,
+   "points": [
+    "⭐ Distance formula: √[(x₂ − x₁)² + (y₂ − y₁)²].",
+    "Section formula (ratio m : n): ((mx₂ + nx₁)/(m + n), (my₂ + ny₁)/(m + n)).",
+    "Midpoint: ((x₁ + x₂)/2, (y₁ + y₂)/2).",
+    "Ratio in which an axis divides a segment: put y = 0 (x-axis) or x = 0 (y-axis).",
+    "Show points form a square, rhombus, right triangle, or are collinear – using distances.",
+    "Points of trisection; fourth vertex of a parallelogram (diagonals bisect each other)."
+   ]
   },
   {
    "id": "c5f8b2ea5",
@@ -370,7 +426,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "20 Dec",
    "due": "2026-12-20",
-   "mid": 7.5
+   "mid": 7.5,
+   "points": [
+    "sin = opposite/hypotenuse, cos = adjacent/hypotenuse, tan = opposite/adjacent.",
+    "cosec, sec and cot are the reciprocals of sin, cos and tan.",
+    "⭐ Learn the table of values for 0°, 30°, 45°, 60°, 90° by heart.",
+    "⭐ Identities: sin²A + cos²A = 1; 1 + tan²A = sec²A; 1 + cot²A = cosec²A.",
+    "Given one ratio (e.g. tan A = 3/4), draw a right triangle and find all the others.",
+    "Prove identities (3 marks) – change everything to sin and cos when stuck."
+   ]
   },
   {
    "id": "c87168b23",
@@ -407,7 +471,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "22 Dec",
    "due": "2026-12-22",
-   "mid": 4.5
+   "mid": 4.5,
+   "points": [
+    "Angle of elevation = looking up from the horizontal; angle of depression = looking down.",
+    "Angle of depression = angle of elevation from the other point (alternate angles).",
+    "Always draw the figure first; most questions use tan θ = height ÷ distance.",
+    "⭐ Two-angle questions (tower seen from two points) – the usual 5-mark long answer.",
+    "Use √3 ≈ 1.732 and √2 ≈ 1.414; write the unit (m) in the answer."
+   ]
   },
   {
    "id": "cc6aa07b1",
@@ -444,7 +515,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "24 Dec",
    "due": "2026-12-24",
-   "mid": 6.5
+   "mid": 6.5,
+   "points": [
+    "A tangent touches the circle at one point; from an outside point you can draw exactly 2 tangents.",
+    "⭐ Theorem: the tangent is perpendicular to the radius at the point of contact – learn the proof.",
+    "⭐ Theorem: the two tangents from an external point are equal in length – learn the proof.",
+    "Quadrilateral around a circle: AB + CD = AD + BC.",
+    "Angle between two tangents + angle at the centre = 180°.",
+    "Use Pythagoras with radius ⟂ tangent to find tangent lengths."
+   ]
   },
   {
    "id": "c738e3f7a",
@@ -481,7 +560,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "25 Dec",
    "due": "2026-12-25",
-   "mid": 4.0
+   "mid": 4.0,
+   "points": [
+    "Area of sector = (θ/360°) × πr²; length of arc = (θ/360°) × 2πr.",
+    "Area of segment = area of sector − area of triangle.",
+    "⭐ Segment questions use only 60° (equilateral triangle, (√3/4)r²) or 90° (½r²) angles.",
+    "Clock hands, pendulum swing and car wiper questions are sector questions.",
+    "Perimeter of a sector = 2r + arc length.",
+    "Use π = 22/7 or 3.14 exactly as the question says."
+   ]
   },
   {
    "id": "ce2da5b97",
@@ -534,7 +621,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "27 Dec",
    "due": "2026-12-27",
-   "mid": 6.0
+   "mid": 6.0,
+   "points": [
+    "Learn CSA, TSA and volume of cube, cuboid, cylinder, cone, sphere and hemisphere.",
+    "Slant height of a cone: l = √(r² + h²).",
+    "Combined solids: add only the outer surfaces you can see – leave out joined faces.",
+    "Common shapes: toy = cone on hemisphere; tent = cylinder + cone; capsule = cylinder + 2 hemispheres.",
+    "Volume of a combined solid = sum of volumes; subtract for parts scooped out.",
+    "⭐ Often a 5-mark long answer or case study; frustum and melting/recasting are not in the syllabus."
+   ]
   },
   {
    "id": "cdefb6058",
@@ -571,7 +666,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "29 Dec",
    "due": "2026-12-29",
-   "mid": 7.0
+   "mid": 7.0,
+   "points": [
+    "⭐ Mean of grouped data: direct, assumed-mean and step-deviation methods.",
+    "⭐ Mode = l + [(f₁ − f₀) / (2f₁ − f₀ − f₂)] × h (modal class = highest frequency).",
+    "⭐ Median = l + [(n/2 − cf) / f] × h (median class: cumulative frequency just above n/2).",
+    "Make a neat table with class marks and cumulative frequency – it carries marks.",
+    "Find a missing frequency when the mean or median is given (3–5 marks).",
+    "Empirical relation: 3 Median = Mode + 2 Mean."
+   ]
   },
   {
    "id": "c44afb7f3",
@@ -616,7 +719,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "30 Dec",
    "due": "2026-12-30",
-   "mid": 4.0
+   "mid": 4.0,
+   "points": [
+    "P(E) = favourable outcomes ÷ total outcomes; always 0 ≤ P(E) ≤ 1.",
+    "P(not E) = 1 − P(E); sure event = 1, impossible event = 0.",
+    "2 coins → 4 outcomes; 2 dice → 36 outcomes – write the outcome list.",
+    "Cards: 52 = 4 suits × 13; 26 red, 26 black; 12 face cards (J, Q, K); 4 aces.",
+    "Classics: sum of two dice is 8, doublets, prime number on a die, balls from a bag."
+   ]
   },
   {
    "id": "cdf155764",
@@ -653,7 +763,16 @@ window.STUDY_DATA = {
    ],
    "studyOn": "3 Dec",
    "due": "2026-12-03",
-   "mid": 6.5
+   "mid": 6.5,
+   "points": [
+    "Balance every equation and add state symbols (s), (l), (g), (aq).",
+    "⭐ Types: combination, decomposition, displacement, double displacement, redox – one example each.",
+    "CaO + H₂O → Ca(OH)₂ (exothermic); 2AgCl → 2Ag + Cl₂ in sunlight (photolytic decomposition).",
+    "Fe + CuSO₄ → FeSO₄ + Cu (blue turns green); Na₂SO₄ + BaCl₂ → BaSO₄ (white precipitate) + 2NaCl.",
+    "Oxidation = gain of oxygen or loss of hydrogen; reduction = the opposite (CuO + H₂ → Cu + H₂O).",
+    "Electrolysis of water: hydrogen and oxygen in 2 : 1 by volume.",
+    "Corrosion (rusting) and rancidity – causes and prevention."
+   ]
   },
   {
    "id": "c76235b99",
@@ -702,7 +821,16 @@ window.STUDY_DATA = {
    ],
    "studyOn": "7 Dec",
    "due": "2026-12-07",
-   "mid": 6.5
+   "mid": 6.5,
+   "points": [
+    "Indicators: litmus, phenolphthalein (pink in base), methyl orange; smell indicators: onion, vanilla, clove.",
+    "Acid + metal → salt + H₂ (pop test); acid + carbonate → salt + CO₂ + water (lime water turns milky).",
+    "⭐ pH scale 0–14: below 7 acidic, 7 neutral, above 7 basic; tooth decay starts below pH 5.5.",
+    "Neutralisation: acid + base → salt + water; antacids treat stomach acidity.",
+    "⭐ Chlor-alkali process: 2NaCl + 2H₂O → 2NaOH + Cl₂ + H₂.",
+    "Bleaching powder CaOCl₂, baking soda NaHCO₃, washing soda Na₂CO₃·10H₂O, Plaster of Paris CaSO₄·½H₂O – making and uses.",
+    "Water of crystallisation: blue CuSO₄·5H₂O turns white on heating."
+   ]
   },
   {
    "id": "cef29c8d3",
@@ -747,7 +875,16 @@ window.STUDY_DATA = {
    ],
    "studyOn": "14 Dec",
    "due": "2026-12-14",
-   "mid": 6.5
+   "mid": 6.5,
+   "points": [
+    "Physical properties and exceptions: mercury is liquid, Na and K are soft, graphite conducts, iodine is lustrous.",
+    "Metal oxides are basic; Al₂O₃ and ZnO are amphoteric (react with both acids and bases).",
+    "Reactivity series: K, Na, Ca, Mg, Al, Zn, Fe, Pb, H, Cu, Hg, Ag, Au – use it for displacement.",
+    "⭐ Electron-dot formation of NaCl and MgCl₂; ionic compounds have high melting points and conduct when molten.",
+    "⭐ Extraction: roasting (sulphide ores), calcination (carbonate ores), reduction with carbon, thermite reaction.",
+    "Electrolytic refining of copper – practise the diagram.",
+    "Prevent corrosion: paint, oil, galvanising, alloys (steel, brass, bronze, solder)."
+   ]
   },
   {
    "id": "ce32309b1",
@@ -784,7 +921,16 @@ window.STUDY_DATA = {
    ],
    "studyOn": "20 Dec",
    "due": "2026-12-20",
-   "mid": 6.5
+   "mid": 6.5,
+   "points": [
+    "Covalent bonds: electron-dot structures of H₂, O₂, N₂, CH₄ and CO₂.",
+    "Carbon forms many compounds because of catenation and tetravalency.",
+    "Homologous series differ by CH₂; functional groups: –OH, –CHO, –CO–, –COOH, halogens.",
+    "⭐ IUPAC names (meth-, eth-, prop-, but-) and the isomers of butane.",
+    "Reactions: combustion, oxidation (ethanol → ethanoic acid), addition (hydrogenation, Ni catalyst), substitution (Cl₂ in sunlight).",
+    "Ethanol + Na → H₂ gas; esterification gives a sweet-smelling ester; saponification makes soap.",
+    "⭐ Soaps and detergents: micelle formation (diagram); soap forms scum in hard water."
+   ]
   },
   {
    "id": "cdabf8823",
@@ -817,7 +963,16 @@ window.STUDY_DATA = {
    ],
    "studyOn": "6 Dec, 11 Dec",
    "due": "2026-12-11",
-   "mid": 7.5
+   "mid": 7.5,
+   "points": [
+    "Photosynthesis: 6CO₂ + 12H₂O → C₆H₁₂O₆ + 6O₂ + 6H₂O (sunlight, chlorophyll); stomata open and close.",
+    "⭐ Human digestive system diagram; enzymes amylase, pepsin, trypsin, lipase; bile breaks up fats; villi absorb.",
+    "Respiration: glucose → pyruvate → aerobic (CO₂ + water) or anaerobic (lactic acid in muscles, ethanol in yeast); ATP is the energy.",
+    "Breathing: alveoli give a large surface for gas exchange.",
+    "⭐ Human heart diagram and double circulation; arteries vs veins vs capillaries.",
+    "Plants: xylem carries water (transpiration pull); phloem carries food (translocation).",
+    "⭐ Nephron diagram; urine formation (filtration, reabsorption); dialysis."
+   ]
   },
   {
    "id": "c6aee6fc1",
@@ -854,7 +1009,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "15 Dec",
    "due": "2026-12-15",
-   "mid": 5.5
+   "mid": 5.5,
+   "points": [
+    "Neuron diagram: dendrite, cell body, axon, nerve ending; synapse.",
+    "⭐ Reflex arc: receptor → sensory neuron → spinal cord → motor neuron → effector (draw it).",
+    "Brain: forebrain (thinking), midbrain, hindbrain – cerebellum (balance), medulla (involuntary actions).",
+    "Plant movements: phototropism, geotropism, hydrotropism, chemotropism; touch-me-not (not growth).",
+    "Plant hormones: auxin (bends towards light), gibberellin, cytokinin, abscisic acid (stops growth).",
+    "⭐ Human hormones: thyroxine (iodine → goitre), insulin (diabetes), adrenaline (emergency), growth hormone, testosterone, oestrogen."
+   ]
   },
   {
    "id": "cb30ddfad",
@@ -891,7 +1054,16 @@ window.STUDY_DATA = {
    ],
    "studyOn": "17 Dec",
    "due": "2026-12-17",
-   "mid": 6.5
+   "mid": 6.5,
+   "points": [
+    "Asexual: fission (Amoeba, Leishmania, Plasmodium), fragmentation (Spirogyra), regeneration (Planaria), budding (Hydra), spores (Rhizopus).",
+    "Vegetative propagation: Bryophyllum leaves, cuttings, layering, grafting; tissue culture.",
+    "DNA copying is never exact – variation helps species survive.",
+    "⭐ Flower diagram: stamen (anther, filament), pistil (stigma, style, ovary); self vs cross pollination.",
+    "⭐ Pollen tube growing to the ovule (diagram); after fertilisation ovule → seed, ovary → fruit.",
+    "Human male and female reproductive systems (diagrams); puberty; placenta.",
+    "Reproductive health: STDs (HIV-AIDS, gonorrhoea) and contraception (barrier, pills, copper-T, surgery)."
+   ]
   },
   {
    "id": "cf75631ee",
@@ -928,7 +1100,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "21 Dec",
    "due": "2026-12-21",
-   "mid": 4.5
+   "mid": 4.5,
+   "points": [
+    "Heredity = passing of traits from parents to children; sexual reproduction creates variation.",
+    "Mendel used pea plants with contrasting traits (tall/short, round/wrinkled, violet/white).",
+    "⭐ Monohybrid cross TT × tt: F1 all tall; F2 phenotype 3 : 1, genotype 1 : 2 : 1 – draw the cross.",
+    "Dihybrid cross (round yellow × wrinkled green): F2 ratio 9 : 3 : 3 : 1.",
+    "Dominant vs recessive traits; genes make proteins (e.g. hormones) that control traits like height.",
+    "⭐ Sex determination: mother XX, father XY – the father's sperm decides boy or girl."
+   ]
   },
   {
    "id": "ca3d4ce25",
@@ -973,7 +1153,16 @@ window.STUDY_DATA = {
    ],
    "studyOn": "23 Dec",
    "due": "2026-12-23",
-   "mid": 7.5
+   "mid": 7.5,
+   "points": [
+    "Mirror terms: pole, centre of curvature, focus, principal axis; R = 2f.",
+    "⭐ Ray diagrams for a concave mirror (all 6 object positions) and a convex mirror.",
+    "Mirror formula 1/v + 1/u = 1/f; magnification m = −v/u; use New Cartesian sign convention.",
+    "Uses: concave – torch, shaving mirror, dentist; convex – rear-view mirror (wider view).",
+    "Refraction: Snell's law sin i / sin r = constant; refractive index n = c/v; glass slab shifts the ray sideways.",
+    "⭐ Lens formula 1/v − 1/u = 1/f; m = v/u; power P = 1/f (f in metres), unit dioptre.",
+    "Ray diagrams for a convex lens (6 positions) and a concave lens."
+   ]
   },
   {
    "id": "caf2b10ab",
@@ -1010,7 +1199,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "25 Dec",
    "due": "2026-12-25",
-   "mid": 4.5
+   "mid": 4.5,
+   "points": [
+    "Eye parts: cornea, iris, pupil, lens, ciliary muscles, retina; near point 25 cm, far point infinity.",
+    "Power of accommodation: ciliary muscles change the focal length of the eye lens.",
+    "⭐ Myopia (concave lens) and hypermetropia (convex lens) – draw defect and corrected diagrams; presbyopia uses bifocals.",
+    "Prism: angle of deviation (diagram); dispersion of white light into VIBGYOR – violet bends most.",
+    "Atmospheric refraction: twinkling stars, early sunrise and late sunset.",
+    "Scattering of light: blue sky, red sun at sunrise and sunset, Tyndall effect."
+   ]
   },
   {
    "id": "cd6990dd2",
@@ -1055,7 +1252,16 @@ window.STUDY_DATA = {
    ],
    "studyOn": "27 Dec",
    "due": "2026-12-27",
-   "mid": 7.5
+   "mid": 7.5,
+   "points": [
+    "Current I = Q/t (ampere); potential difference V = W/Q (volt); ammeter in series, voltmeter in parallel.",
+    "⭐ Ohm's law V = IR – V–I graph is a straight line through the origin.",
+    "Resistance R = ρl/A; resistivity depends only on the material; alloys like nichrome are used in heaters.",
+    "⭐ Series: R = R₁ + R₂ + …; parallel: 1/R = 1/R₁ + 1/R₂ + … – numericals come every year.",
+    "Homes use parallel circuits: each appliance gets full voltage and can be switched on its own.",
+    "Heating effect H = I²Rt – heater, fuse, bulb (tungsten filament).",
+    "Power P = VI = I²R = V²/R; 1 kWh = 3.6 × 10⁶ J (bill questions)."
+   ]
   },
   {
    "id": "cfa44c72f",
@@ -1092,7 +1298,16 @@ window.STUDY_DATA = {
    ],
    "studyOn": "28 Dec",
    "due": "2026-12-28",
-   "mid": 5.5
+   "mid": 5.5,
+   "points": [
+    "Field lines go N → S outside a magnet, never cross; closer lines = stronger field.",
+    "Straight wire: circular field lines; direction by the right-hand thumb rule.",
+    "Solenoid: uniform field inside, acts like a bar magnet – used to make electromagnets.",
+    "⭐ Force on a current-carrying wire: Fleming's left-hand rule (forefinger field, middle finger current, thumb force).",
+    "AC vs DC: India's AC is 50 Hz; AC can be sent far with less loss.",
+    "⭐ Domestic circuits: live, neutral and earth wires; fuse/MCB; overloading and short circuit.",
+    "Electric motor, generator and electromagnetic induction are deleted – skip them."
+   ]
   },
   {
    "id": "cf2342565",
@@ -1129,7 +1344,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "29 Dec",
    "due": "2026-12-29",
-   "mid": 4.0
+   "mid": 4.0,
+   "points": [
+    "Ecosystem = living (biotic) + non-living (abiotic) parts; decomposers recycle nutrients.",
+    "⭐ Food chains and food webs; trophic levels; 10% law of energy transfer.",
+    "Biological magnification: pesticides build up at higher trophic levels (humans at the top).",
+    "Ozone layer blocks UV rays; CFCs damage it; UNEP agreement of 1987 to cut CFCs.",
+    "Biodegradable vs non-biodegradable waste; reduce, reuse, recycle."
+   ]
   },
   {
    "id": "c12c8a287",
@@ -1166,7 +1388,16 @@ window.STUDY_DATA = {
    ],
    "studyOn": "14 Dec",
    "due": "2026-12-14",
-   "mid": 6.5
+   "mid": 6.5,
+   "points": [
+    "French Revolution 1789: ideas of la patrie and le citoyen, tricolour flag; Napoleonic Code 1804.",
+    "Liberalism (freedom, end of privilege) vs conservatism; Congress of Vienna 1815 led by Metternich.",
+    "Giuseppe Mazzini (Young Italy); revolutions of 1848; Frankfurt Parliament.",
+    "⭐ Unification of Germany 1871 (Bismarck, Kaiser William I) and Italy 1861 (Cavour, Garibaldi, Victor Emmanuel II).",
+    "Britain: Act of Union 1707 – England dominated Scotland and Ireland.",
+    "Nation shown as a woman: Marianne (France), Germania (Germany); romanticism and folk culture.",
+    "Balkans – rival nationalism and imperialism led to World War I; Sorrieu's 1848 print (picture question)."
+   ]
   },
   {
    "id": "cf872a22f",
@@ -1203,7 +1434,16 @@ window.STUDY_DATA = {
    ],
    "studyOn": "5 Dec",
    "due": "2026-12-05",
-   "mid": 6.5
+   "mid": 6.5,
+   "points": [
+    "World War I hardships; Gandhi's early satyagrahas: Champaran 1917, Kheda 1917, Ahmedabad mill workers 1918.",
+    "⭐ Rowlatt Act 1919 and Jallianwala Bagh massacre, 13 April 1919 (General Dyer).",
+    "⭐ Non-Cooperation Movement 1920–22 with Khilafat; boycott of foreign goods; ended after Chauri Chaura 1922.",
+    "Simon Commission 1928 ('Go back Simon'); Lahore Congress 1929 – Purna Swaraj under Nehru.",
+    "⭐ Civil Disobedience: Salt March to Dandi, 12 March – 6 April 1930; Gandhi–Irwin Pact 1931.",
+    "Different groups: Awadh peasants (Baba Ramchandra), Assam plantation workers, Alluri Sitarama Raju; Dalits (Ambedkar, Poona Pact 1932).",
+    "Sense of belonging: Bharat Mata (Abanindranath Tagore), folklore, the flag, reinterpreting history."
+   ]
   },
   {
    "id": "c00a3c4b5",
@@ -1244,7 +1484,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "25 Dec",
    "due": "2026-12-25",
-   "mid": 2.5
+   "mid": 2.5,
+   "points": [
+    "Pre-modern world: trade, migration and ideas linked far-off regions (e.g. cowries from the Maldives).",
+    "Silk Routes linked China with West Asia and Europe – silk, spices and religions travelled.",
+    "Food travels: potatoes, maize, tomatoes and chillies came from America after Columbus.",
+    "⭐ Irish potato famine 1845–49: about 1 million people died.",
+    "Conquest of America: smallpox killed local people; silver and gold made Europe rich.",
+    "Only topics 1 to 1.3 – short 2–3 mark questions."
+   ]
   },
   {
    "id": "c6ab213b0",
@@ -1281,7 +1529,16 @@ window.STUDY_DATA = {
    ],
    "studyOn": "19 Dec",
    "due": "2026-12-19",
-   "mid": 4.5
+   "mid": 4.5,
+   "points": [
+    "Early print in China (woodblock) and Japan (Diamond Sutra, 868 CE).",
+    "⭐ Gutenberg perfected his printing press by 1448 – first book the Bible; print created a new reading public.",
+    "Martin Luther's 95 Theses (1517) spread by print – Protestant Reformation; Catholic Index of Prohibited Books (1558).",
+    "Print and the French Revolution: ideas of Voltaire and Rousseau reached ordinary people.",
+    "19th century: new readers – children, women, workers; libraries, penny magazines.",
+    "India: first press by Portuguese missionaries in Goa (mid-1500s); Hickey's Bengal Gazette (1780).",
+    "⭐ Print and reform/nationalism in India; Vernacular Press Act 1878 (censorship)."
+   ]
   },
   {
    "id": "c96faa29a",
@@ -1318,7 +1575,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "16 Dec",
    "due": "2026-12-16",
-   "mid": 3.0
+   "mid": 3.0,
+   "points": [
+    "Resources by origin, exhaustibility, ownership and status of development (potential, stock, reserves).",
+    "Sustainable development; Rio Earth Summit 1992 and Agenda 21.",
+    "Resource planning in India; land degradation causes – mining, overgrazing, deforestation.",
+    "⭐ Soil types and where they are: alluvial, black (cotton), red and yellow, laterite, arid, forest.",
+    "⭐ Soil erosion (gullies, ravines, sheet erosion) and conservation: contour ploughing, terracing, strip cropping, shelter belts.",
+    "Map: locate the major soil types of India."
+   ]
   },
   {
    "id": "c9663484a",
@@ -1355,7 +1620,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "18 Dec",
    "due": "2026-12-18",
-   "mid": 3.0
+   "mid": 3.0,
+   "points": [
+    "Per the CBSE syllabus this chapter is for school periodic tests, not the board paper – check with your teacher.",
+    "Species categories: normal, endangered, vulnerable, rare, endemic, extinct – one example each.",
+    "Causes of loss: farming expansion, mining, big dams, grazing, shifting cultivation.",
+    "Wildlife Protection Act 1972; Project Tiger 1973.",
+    "Reserved, protected and unclassed forests.",
+    "Community conservation: Chipko movement, Bishnois, Sariska, Beej Bachao Andolan, Joint Forest Management (Odisha 1988)."
+   ]
   },
   {
    "id": "c80749d5b",
@@ -1392,7 +1665,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "20 Dec",
    "due": "2026-12-20",
-   "mid": 3.0
+   "mid": 3.0,
+   "points": [
+    "⭐ CBSE tests the theory in school periodic tests; the board asks the dam map items – check with your teacher.",
+    "Water scarcity comes from over-use, population and unequal access – not only low rainfall.",
+    "Multipurpose river projects: Nehru called dams 'temples of modern India'; irrigation, power, flood control.",
+    "Problems of big dams: people displaced, silt, floods; Narmada Bachao Andolan (Sardar Sarovar).",
+    "Rainwater harvesting: guls/kuls (Western Himalayas), tankas (Rajasthan), rooftop (Shillong), bamboo drip (Meghalaya).",
+    "Map: Salal, Bhakra Nangal, Tehri, Rana Pratap Sagar, Sardar Sarovar, Hirakud, Nagarjuna Sagar, Tungabhadra."
+   ]
   },
   {
    "id": "ce0b86d80",
@@ -1441,7 +1722,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "22 Dec",
    "due": "2026-12-22",
-   "mid": 3.0
+   "mid": 3.0,
+   "points": [
+    "Farming types: primitive subsistence (slash and burn), intensive subsistence, commercial, plantation.",
+    "⭐ Seasons: Rabi (wheat, gram, mustard – winter), Kharif (rice, maize, cotton, jute – monsoon), Zaid (melons – summer).",
+    "Conditions for rice, wheat, millets, pulses, sugarcane, tea, coffee, rubber, cotton, jute (temperature, rain, soil).",
+    "Cotton grows best in black soil; jute is the 'golden fibre'.",
+    "Reforms: Green Revolution, White Revolution, Kisan Credit Card, crop insurance, minimum support price.",
+    "Map: major areas of rice and wheat; main producing states of sugarcane, tea, coffee, rubber, cotton, jute."
+   ]
   },
   {
    "id": "cd4568952",
@@ -1478,7 +1767,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "27 Dec",
    "due": "2026-12-27",
-   "mid": 3.0
+   "mid": 3.0,
+   "points": [
+    "Mineral occurrence: veins and lodes, beds or layers, placer deposits, ocean water.",
+    "Ferrous (iron ore, manganese), non-ferrous (copper, bauxite), non-metallic (mica), energy minerals.",
+    "Iron ore belts: Odisha–Jharkhand, Durg–Bastar–Chandrapur, Ballari–Chitradurga, Maharashtra–Goa.",
+    "Conventional energy: coal (lignite, bituminous, anthracite), petroleum, natural gas, thermal and hydel power.",
+    "⭐ Non-conventional energy: solar, wind, tidal, geothermal, biogas, nuclear – why India needs them.",
+    "⭐ How to conserve minerals and energy – common 3-mark question."
+   ]
   },
   {
    "id": "c599a2b7c",
@@ -1515,7 +1812,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "28 Dec",
    "due": "2026-12-28",
-   "mid": 3.0
+   "mid": 3.0,
+   "points": [
+    "Why manufacturing matters; agro-based vs mineral-based; public, private, joint and cooperative sectors.",
+    "Cotton textiles (Maharashtra, Gujarat), jute (Hugli basin), sugar – location factors.",
+    "⭐ Iron and steel is a basic industry; most plants are on the Chota Nagpur plateau.",
+    "Information technology and electronics – Bengaluru is the 'electronic capital'.",
+    "⭐ Industrial pollution (air, water, land, noise) and how to control it.",
+    "Map: cotton textile centres, iron and steel plants, software technology parks."
+   ]
   },
   {
    "id": "cf14b2775",
@@ -1552,7 +1857,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "28 Dec",
    "due": "2026-12-28",
-   "mid": 0.0
+   "mid": 0.0,
+   "points": [
+    "Only the map items are tested – no theory questions.",
+    "⭐ Major sea ports: Kandla, Mumbai, Marmagao, New Mangalore, Kochi, Tuticorin, Chennai, Visakhapatnam, Paradip, Haldia.",
+    "International airports: Amritsar (Raja Sansi), Delhi (Indira Gandhi), Mumbai (Chhatrapati Shivaji), Chennai (Meenambakkam), Kolkata (Netaji Subhash Chandra Bose), Hyderabad (Rajiv Gandhi).",
+    "Learn the west-coast ports north to south, then the east-coast ports south to north.",
+    "Know the state of each port and airport."
+   ]
   },
   {
    "id": "c40ba1c08",
@@ -1589,7 +1901,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "15 Dec",
    "due": "2026-12-15",
-   "mid": 4.0
+   "mid": 4.0,
+   "points": [
+    "⭐ Belgium vs Sri Lanka: Belgium accommodated its groups; Sri Lanka chose majoritarianism (1956 Sinhala-only Act).",
+    "Belgium: Dutch 59%, French 40%, German 1%; Brussels has a separate community government.",
+    "Prudential reason (reduces conflict) and moral reason (the spirit of democracy) for power sharing.",
+    "⭐ Forms: horizontal (legislature, executive, judiciary – checks and balances), vertical (centre, state, local), among social groups, among parties and pressure groups.",
+    "Typical 5-marker: steps Belgium took to accommodate differences."
+   ]
   },
   {
    "id": "c0bb6bddf",
@@ -1626,7 +1945,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "15 Dec",
    "due": "2026-12-15",
-   "mid": 4.0
+   "mid": 4.0,
+   "points": [
+    "Federalism: power divided between a central government and state/provincial governments.",
+    "Coming together (USA, Switzerland, Australia) vs holding together (India, Spain, Belgium).",
+    "⭐ Union List (defence, banking), State List (police, agriculture), Concurrent List (education, forests); residuary subjects go to the Union.",
+    "Linguistic states; language policy (22 scheduled languages, no national language); centre–state relations.",
+    "⭐ Decentralisation – 1992 amendment: regular local elections, one-third seats for women, SC/ST/OBC reservation, State Election Commission.",
+    "Panchayati Raj: gram sabha, gram panchayat, panchayat samiti, zila parishad; municipal bodies in towns."
+   ]
   },
   {
    "id": "c9309e8a9",
@@ -1663,7 +1990,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "21 Dec",
    "due": "2026-12-21",
-   "mid": 4.0
+   "mid": 4.0,
+   "points": [
+    "Sexual division of labour; feminist movements demanded equal rights.",
+    "Women still face lower literacy, unequal pay and a poor sex ratio; one-third seats in local bodies.",
+    "Communalism: religion seen as the basis of the nation; forms – beliefs, political dominance, mobilisation, violence.",
+    "⭐ India is a secular state: no official religion, freedom of religion, no discrimination, state can act for equality.",
+    "Caste in politics: candidates chosen by caste, but no constituency has one caste in a clear majority.",
+    "Politics also changes caste – caste groups form coalitions and seek power."
+   ]
   },
   {
    "id": "c95d9d723",
@@ -1700,7 +2035,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "23 Dec",
    "due": "2026-12-23",
-   "mid": 4.0
+   "mid": 4.0,
+   "points": [
+    "A party is a group that contests elections to hold power; parts: leaders, active members, followers.",
+    "⭐ Functions: contest elections, put forward policies, make laws, form government, act as opposition, shape opinion.",
+    "Party systems: one-party (China), two-party (USA, UK), multi-party (India) – alliances and coalitions.",
+    "National and state parties are recognised by the Election Commission based on votes and seats.",
+    "⭐ Challenges: no internal democracy, dynastic succession, money and muscle power, no real choice.",
+    "Reforms: anti-defection law, candidates' affidavits on assets and criminal cases, organisational elections."
+   ]
   },
   {
    "id": "c72a9aa2e",
@@ -1737,7 +2080,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "29 Dec",
    "due": "2026-12-29",
-   "mid": 4.0
+   "mid": 4.0,
+   "points": [
+    "Democracy gives an accountable, responsive and legitimate government.",
+    "Economic growth: dictatorships are only slightly better, so democracy is still preferred.",
+    "Inequality and poverty are not always reduced in democracies.",
+    "Democracy accommodates social diversity and protects the dignity and freedom of citizens.",
+    "⭐ 'Democracy is better than other forms of government' – 5-mark answer with 4–5 points."
+   ]
   },
   {
    "id": "c552b5356",
@@ -1774,7 +2124,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "8 Dec",
    "due": "2026-12-08",
-   "mid": 5.0
+   "mid": 5.0,
+   "points": [
+    "Different people have different development goals; some goals clash.",
+    "⭐ Per capita income = national income ÷ population – used by the World Bank to compare countries.",
+    "Other measures: infant mortality rate, literacy rate, net attendance ratio (Kerala vs other states).",
+    "⭐ Human Development Index (UNDP): health, education and income.",
+    "Public facilities (PDS, health care, schools) matter as much as income; Body Mass Index (BMI).",
+    "Sustainable development: groundwater over-use and crude oil running out."
+   ]
   },
   {
    "id": "c96610e8e",
@@ -1811,7 +2169,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "22 Dec",
    "due": "2026-12-22",
-   "mid": 6.0
+   "mid": 6.0,
+   "points": [
+    "Primary (agriculture), secondary (manufacturing), tertiary (services) – give examples.",
+    "GDP = value of all final goods and services in a year; count only final goods to avoid double counting.",
+    "⭐ Tertiary sector gives the most GDP, but the primary sector still employs the most people.",
+    "Disguised unemployment (more people than needed); MGNREGA 2005 gives 100 days of work.",
+    "⭐ Organised vs unorganised sector: job security, paid leave, fixed hours – compare in a table.",
+    "Public vs private sector – who owns them and their aims (welfare vs profit)."
+   ]
   },
   {
    "id": "c0943d23d",
@@ -1848,7 +2214,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "17 Dec",
    "due": "2026-12-17",
-   "mid": 6.0
+   "mid": 6.0,
+   "points": [
+    "Barter needs a double coincidence of wants; money is a medium of exchange.",
+    "Modern money: currency (RBI issues notes) and demand deposits (cheques).",
+    "Banks take deposits and give loans; the RBI supervises banks.",
+    "Terms of credit: interest rate, collateral, documents, repayment; debt trap.",
+    "⭐ Formal (banks, cooperatives) vs informal (moneylenders, traders) credit – common 5-marker.",
+    "Self Help Groups (15–20 members, mostly women); Grameen Bank of Bangladesh (Muhammad Yunus)."
+   ]
   },
   {
    "id": "ce7305d8e",
@@ -1885,7 +2259,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "30 Dec",
    "due": "2026-12-30",
-   "mid": 3.0
+   "mid": 3.0,
+   "points": [
+    "MNC = a company that owns or controls production in more than one country.",
+    "MNCs choose places with cheap labour, nearby markets and helpful government policies.",
+    "⭐ Ways MNCs spread: own factories, joint ventures, buying local companies, orders to small producers.",
+    "Examples: Cargill bought Parakh Foods; Ford Motors' joint venture with Mahindra in Chennai.",
+    "Only two topics are in the syllabus – short 2–3 mark questions."
+   ]
   },
   {
    "id": "c27f6dc1f",
@@ -1922,7 +2303,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "13 Dec",
    "due": "2026-12-13",
-   "mid": 2.0
+   "mid": 2.0,
+   "points": [
+    "Congress sessions: Calcutta (Sept 1920), Nagpur (Dec 1920), Madras (1927), Lahore (1929).",
+    "Champaran (Bihar) – indigo farmers' satyagraha 1917.",
+    "Kheda (Gujarat) – peasant satyagraha; Ahmedabad – cotton mill workers 1918.",
+    "Amritsar – Jallianwala Bagh 1919; Chauri Chaura (UP) – Non-Cooperation called off 1922.",
+    "⭐ Dandi (Gujarat coast) – Salt March, Civil Disobedience 1930."
+   ]
   },
   {
    "id": "c16de6d4d",
@@ -1959,7 +2347,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "31 Dec",
    "due": "2026-12-31",
-   "mid": 3.0
+   "mid": 3.0,
+   "points": [
+    "Soils: locate alluvial, black, red and yellow, laterite, arid and forest soils.",
+    "⭐ Dams: Salal, Bhakra Nangal, Tehri, Rana Pratap Sagar, Sardar Sarovar, Hirakud, Nagarjuna Sagar, Tungabhadra.",
+    "Crops: major areas of rice and wheat; main states for sugarcane, tea, coffee, rubber, cotton, jute.",
+    "Also revise the industries, mines/power plants, ports and airports on the CBSE map list.",
+    "Practise on a blank outline map: correct symbol + name, written neatly."
+   ]
   },
   {
    "id": "c33f96a43",
@@ -1996,7 +2391,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "9 Dec",
    "due": "2026-12-09",
-   "mid": 2.0
+   "mid": 2.0,
+   "points": [
+    "Lencho, a poor farmer, loses his whole corn crop in a hailstorm.",
+    "He has total faith in God and writes a letter asking for 100 pesos.",
+    "The postmaster is moved, collects money from staff and sends 70 pesos signed 'God'.",
+    "⭐ Irony: Lencho calls the post office staff 'a bunch of crooks' – the helpers are blamed.",
+    "Images: raindrops as 'new coins', hailstones as 'frozen pearls'.",
+    "Likely long answer: Lencho's faith, or the postmaster's kindness (value-based)."
+   ]
   },
   {
    "id": "c21ec48e2",
@@ -2033,7 +2436,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "14 Dec",
    "due": "2026-12-14",
-   "mid": 2.0
+   "mid": 2.0,
+   "points": [
+    "10 May 1994: Mandela sworn in as South Africa's first Black President – end of apartheid.",
+    "Twin obligations: to his family and to his people and country.",
+    "⭐ 'Courage is not the absence of fear but the triumph over it.'",
+    "Freedom: from a boy's freedom to the freedom of all; 'the oppressor is also a prisoner'.",
+    "Heroes created by oppression: Oliver Tambo, Walter Sisulu, Chief Luthuli and others.",
+    "Likely long answer: Mandela's idea of freedom or his twin obligations."
+   ]
   },
   {
    "id": "cfc9c0b58",
@@ -2070,7 +2481,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "15 Dec",
    "due": "2026-12-15",
-   "mid": 2.0
+   "mid": 2.0,
+   "points": [
+    "His First Flight: a young seagull is too scared to fly; his family pushes him by refusing food.",
+    "Hunger makes him dive for food – he flies; message: fear is beaten by taking the leap.",
+    "The Black Aeroplane: a pilot flies an old Dakota from Paris to England into a storm at night.",
+    "A mysterious black plane guides him to land; the control tower saw no other plane.",
+    "⭐ Theme: courage, self-confidence and the unexplained help that comes in a crisis.",
+    "Likely long answer: compare the courage of the seagull and the pilot."
+   ]
   },
   {
    "id": "c34d11110",
@@ -2107,7 +2526,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "16 Dec",
    "due": "2026-12-16",
-   "mid": 2.0
+   "mid": 2.0,
+   "points": [
+    "Anne, 13, hid from the Nazis in Amsterdam; her diary 'Kitty' is her only true friend.",
+    "She feels lonely though she has family and friends – she can't share real feelings.",
+    "Mr Keesing punishes her for talking: essays 'A Chatterbox', 'An Incorrigible Chatterbox' and a poem.",
+    "⭐ Her witty poem makes Mr Keesing laugh and he stops punishing her.",
+    "Character: talkative, witty, honest, mature for her age.",
+    "Likely long answer: why Anne needed a diary, or how she won over Mr Keesing."
+   ]
   },
   {
    "id": "c3f1de678",
@@ -2148,7 +2575,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "17 Dec",
    "due": "2026-12-17",
-   "mid": 2.0
+   "mid": 2.0,
+   "points": [
+    "A Baker from Goa: the bakers (paders) with their jingling bamboo; bread is part of every Goan celebration.",
+    "Coorg: smallest district of Karnataka; coffee estates; brave Kodavu people (General Cariappa); river rafting.",
+    "Tea from Assam: Rajvir and Pranjol travel to Dhekiabari tea estate; legends of Shen Nung and Bodhidharma.",
+    "⭐ Theme: India's rich and varied culture and traditions.",
+    "Remember key facts: kabai dress (baker), kuppia dress (Coorg), 'second flush' of tea.",
+    "Likely long answer: importance of traditions, or the people and culture of Coorg."
+   ]
   },
   {
    "id": "cd9eca06f",
@@ -2185,7 +2620,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "18 Dec",
    "due": "2026-12-18",
-   "mid": 2.0
+   "mid": 2.0,
+   "points": [
+    "Gavin Maxwell gets an otter in Basra, Iraq, after his dog dies; names it Mijbil.",
+    "Mij loves water, plays with rubber balls and juggles marbles.",
+    "⭐ Air journey to London: Mij tears open his box and escapes; the air hostess helps.",
+    "In London people guess wildly what Mij is – a seal, a beaver, even a 'hippo'.",
+    "Theme: love and bond between humans and animals; caring for a pet.",
+    "Likely long answer: the author's love for Mij or the flight episode."
+   ]
   },
   {
    "id": "cf1224135",
@@ -2222,7 +2665,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "21 Dec",
    "due": "2026-12-21",
-   "mid": 2.0
+   "mid": 2.0,
+   "points": [
+    "Valli, 8, curious and determined, saves 60 paise for months to ride the bus to town.",
+    "She acts grown-up, refuses help and talks back to the conductor and passengers.",
+    "She enjoys the views but refuses to get off or buy anything in town.",
+    "⭐ On the way back she sees a dead cow – her first meeting with death; joy turns to sadness.",
+    "Theme: curiosity, independence and growing up.",
+    "Likely long answer: Valli's character – confident, independent, careful planner."
+   ]
   },
   {
    "id": "cafd63cfd",
@@ -2259,7 +2710,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "23 Dec",
    "due": "2026-12-23",
-   "mid": 2.0
+   "mid": 2.0,
+   "points": [
+    "Prince Siddhartha saw sickness, old age, death and a monk – and left home to seek truth.",
+    "He became the Buddha after enlightenment under the Bodhi tree at Gaya; first sermon at Benares.",
+    "⭐ Kisa Gotami asks for medicine for her dead son; told to fetch mustard seed from a house with no death.",
+    "She finds no such house and understands death comes to everyone.",
+    "Message: grief is selfish; peace comes from accepting death.",
+    "Likely long answer: how Kisa Gotami learnt the truth of life and death."
+   ]
   },
   {
    "id": "c63b4fd27",
@@ -2296,7 +2755,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "25 Dec",
    "due": "2026-12-25",
-   "mid": 2.0
+   "mid": 2.0,
+   "points": [
+    "One-act comedy (farce) by Anton Chekhov set in Russia: Lomov, Chubukov, Natalya.",
+    "Lomov comes to propose to Natalya but they quarrel over the Oxen Meadows.",
+    "Second quarrel: whose dog is better – Guess (Lomov) or Squeezer (Chubukov).",
+    "⭐ Theme: satire on rich families marrying for property; people who quarrel over trifles.",
+    "Lomov is a nervous hypochondriac (palpitations, numb leg); Natalya is quarrelsome but wants the match.",
+    "Likely long answer: character sketch of Lomov or Natalya, or the play as satire."
+   ]
   },
   {
    "id": "c1c236711",
@@ -2333,7 +2800,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "9 Dec",
    "due": "2026-12-09",
-   "mid": 1.0
+   "mid": 1.0,
+   "points": [
+    "Poet: Robert Frost. A crow shakes snow from a hemlock tree onto the poet.",
+    "His sad mood changes – he 'saved some part of a day I had rued'.",
+    "⭐ Symbols: crow and hemlock usually mean gloom, yet here they bring joy.",
+    "Theme: small moments in nature can change our mood.",
+    "Form: one sentence in two stanzas; rhyme scheme abab."
+   ]
   },
   {
    "id": "cf17706d2",
@@ -2370,7 +2844,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "12 Dec",
    "due": "2026-12-12",
-   "mid": 1.0
+   "mid": 1.0,
+   "points": [
+    "Poet: Robert Frost. The world may end in fire or in ice.",
+    "⭐ Fire = desire and greed; ice = hatred and indifference.",
+    "Both are equally destructive – ice 'would suffice'.",
+    "Theme: uncontrolled human emotions can destroy the world.",
+    "Short 9-line poem; rhyme scheme aba abc bcb."
+   ]
   },
   {
    "id": "ce3044669",
@@ -2407,7 +2888,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "15 Dec",
    "due": "2026-12-15",
-   "mid": 1.0
+   "mid": 1.0,
+   "points": [
+    "Poet: Leslie Norris. Contrast between a tiger in a cage and a tiger in the wild.",
+    "In the cage: stalks a few steps, 'quiet rage', ignores visitors, stares at the stars.",
+    "In the wild: hides in long grass by the water hole, terrorises the village.",
+    "⭐ Theme: animals belong in freedom; captivity is cruel.",
+    "Devices: alliteration ('pads of velvet quiet'), transferred epithet ('quiet rage'), imagery."
+   ]
   },
   {
    "id": "c512a5878",
@@ -2444,7 +2932,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "16 Dec",
    "due": "2026-12-16",
-   "mid": 1.0
+   "mid": 1.0,
+   "points": [
+    "Poet: Carolyn Wells. A humorous guide to identifying wild animals.",
+    "Lion, Bengal tiger, leopard, bear (hugs), hyena (laughs), crocodile (weeps), chameleon (no ears or wings).",
+    "⭐ Humour: you recognise each animal only when it attacks you.",
+    "Poetic licence: words like 'ere', 'lept' and odd spellings for the rhyme.",
+    "Devices: humour, alliteration, rhyme."
+   ]
   },
   {
    "id": "cd91aeb17",
@@ -2481,7 +2976,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "18 Dec",
    "due": "2026-12-18",
-   "mid": 1.0
+   "mid": 1.0,
+   "points": [
+    "Poet: John Berryman. A boy loses his ball into the harbour water.",
+    "The poet does not give him money for a new ball – he must learn to bear the loss.",
+    "⭐ Theme: accepting loss is part of growing up ('the epistemology of loss').",
+    "The ball stands for childhood and things we cannot get back.",
+    "Likely question: why the poet does not offer to buy another ball."
+   ]
   },
   {
    "id": "c2e8bf091",
@@ -2518,7 +3020,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "21 Dec",
    "due": "2026-12-21",
-   "mid": 1.0
+   "mid": 1.0,
+   "points": [
+    "Poet: Robin Klein. A parent keeps nagging Amanda – nails, posture, chocolate, homework.",
+    "Amanda escapes into daydreams: a mermaid, an orphan, Rapunzel in a tower.",
+    "Structure: nagging in normal stanzas, her thoughts in brackets.",
+    "⭐ Theme: children need freedom; constant nagging hurts them.",
+    "Irony in the last line: 'Anyone would think that I nagged at you, Amanda!'"
+   ]
   },
   {
    "id": "c5e0f53fc",
@@ -2555,7 +3064,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "22 Dec",
    "due": "2026-12-22",
-   "mid": 1.0
+   "mid": 1.0,
+   "points": [
+    "Poet: Adrienne Rich. Trees kept inside the house move out to the empty forest at night.",
+    "The forest had no birds or insects without trees.",
+    "⭐ Symbolism: trees = women breaking free from limits; also nature reclaiming its place.",
+    "Imagery of roots, leaves and branches; the poet sits writing letters indoors.",
+    "Theme: freedom and nature vs human control."
+   ]
   },
   {
    "id": "c4a23e7ee",
@@ -2592,7 +3108,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "24 Dec",
    "due": "2026-12-24",
-   "mid": 1.0
+   "mid": 1.0,
+   "points": [
+    "Poet: Carl Sandburg. Fog is compared to a cat – an extended metaphor.",
+    "It comes on 'little cat feet', sits on 'silent haunches', then moves on.",
+    "⭐ Free verse – no rhyme scheme.",
+    "Theme: the quiet, mysterious ways of nature.",
+    "Devices: metaphor and personification."
+   ]
   },
   {
    "id": "ca9b7fffc",
@@ -2629,7 +3152,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "26 Dec",
    "due": "2026-12-26",
-   "mid": 1.0
+   "mid": 1.0,
+   "points": [
+    "Poet: Ogden Nash. Belinda's pets: Ink (kitten), Blink (mouse), Mustard (dog), Custard (dragon).",
+    "Everyone mocks Custard as a coward because he wants a safe cage.",
+    "⭐ A pirate attacks; the others hide and Custard gobbles the pirate.",
+    "Irony: the 'coward' is the real hero, but the others still boast and tease him.",
+    "Ballad form with humour; rhyme scheme aabb."
+   ]
   },
   {
    "id": "c8a854a45",
@@ -2666,7 +3196,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "28 Dec",
    "due": "2026-12-28",
-   "mid": 1.0
+   "mid": 1.0,
+   "points": [
+    "Poet: W.B. Yeats. A conversation between a young man and Anne Gregory.",
+    "Young men love her 'yellow hair' – her outer beauty.",
+    "Anne says she could dye her hair so that she is loved for herself.",
+    "⭐ Only God could love her 'for yourself alone' – inner vs outer beauty.",
+    "Form: dialogue in three stanzas."
+   ]
   },
   {
    "id": "ce9fd3994",
@@ -2703,7 +3240,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "17 Dec",
    "due": "2026-12-17",
-   "mid": 1.5
+   "mid": 1.5,
+   "points": [
+    "Tricki, rich Mrs Pumphrey's dog, is overfed and pampered until he falls ill.",
+    "Vet James Herriot takes him to his surgery and gives him only water, no food.",
+    "Tricki recovers by running and playing with other dogs.",
+    "Mrs Pumphrey keeps sending eggs, wine and brandy – which the vets enjoy.",
+    "⭐ Theme: too much love and pampering can harm; humour.",
+    "Likely long answer: who is to blame for Tricki's illness, or Mrs Pumphrey's character."
+   ]
   },
   {
    "id": "cdd584cd9",
@@ -2740,7 +3285,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "19 Dec",
    "due": "2026-12-19",
-   "mid": 1.5
+   "mid": 1.5,
+   "points": [
+    "Hari Singh, a 15-year-old thief, befriends Anil, a struggling writer who trusts him.",
+    "Anil teaches him to cook, read and write.",
+    "Hari steals Anil's 600 rupees but returns because of Anil's trust and the chance to learn.",
+    "⭐ Theme: trust and kindness can change a person; value of education.",
+    "Likely long answer: why Hari Singh returned to Anil."
+   ]
   },
   {
    "id": "c2ad71514",
@@ -2777,7 +3329,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "22 Dec",
    "due": "2026-12-22",
-   "mid": 1.5
+   "mid": 1.5,
+   "points": [
+    "Ausable, a fat secret agent, and Fowler, a young writer, find Max (rival spy) with a gun.",
+    "Ausable invents a balcony below the window and says the knock is the police.",
+    "Max jumps out of the window to the 'balcony' and falls; the knock was the waiter.",
+    "⭐ Theme: presence of mind and quick thinking beat force.",
+    "Likely long answer: how Ausable outwitted Max."
+   ]
   },
   {
    "id": "c74d5825d",
@@ -2814,7 +3373,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "23 Dec",
    "due": "2026-12-23",
-   "mid": 1.5
+   "mid": 1.5,
+   "points": [
+    "Horace Danby, a respectable locksmith, robs one safe a year to buy rare books.",
+    "At Shotover Grange a lady in red pretends to be the owner and gets him to open the safe.",
+    "She takes the jewels; Horace's fingerprints are on the safe and he goes to jail.",
+    "⭐ Irony: a thief is cheated by another thief – crime does not pay.",
+    "Likely long answer: Horace's character or how the lady tricked him."
+   ]
   },
   {
    "id": "c3e749646",
@@ -2851,7 +3417,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "24 Dec",
    "due": "2026-12-24",
-   "mid": 1.5
+   "mid": 1.5,
+   "points": [
+    "Griffin, a scientist, makes himself invisible but uses it for crime.",
+    "In London he robs a store; in Iping village he stays at an inn wrapped in bandages and dark glasses.",
+    "He steals from a clergyman and attacks people when exposed.",
+    "⭐ Theme: science without values brings disaster; Griffin is brilliant but lawless.",
+    "Likely long answer: Griffin's character, or the misuse of science."
+   ]
   },
   {
    "id": "c7e58ef3b",
@@ -2888,7 +3461,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "27 Dec",
    "due": "2026-12-27",
-   "mid": 1.5
+   "mid": 1.5,
+   "points": [
+    "Richard Ebright collected butterflies as a child; his mother encouraged his curiosity.",
+    "The book 'The Travels of Monarch X' got him into tagging butterflies.",
+    "Science fair projects: viceroy butterfly copies the monarch; gold spots on monarch pupa make a hormone.",
+    "Later found how cells read their DNA blueprint; also a debater and public speaker.",
+    "⭐ Qualities of a scientist: curiosity, a good mind, hard work, competitive spirit.",
+    "Likely long answer: role of his mother, or what made him a scientist."
+   ]
   },
   {
    "id": "c3855f9b6",
@@ -2925,7 +3506,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "29 Dec",
    "due": "2026-12-29",
-   "mid": 1.5
+   "mid": 1.5,
+   "points": [
+    "Matilda Loisel, a clerk's wife, is unhappy and dreams of luxury.",
+    "She borrows a diamond necklace from Mme Forestier for a ball and loses it.",
+    "They buy a replacement for 36,000 francs and spend 10 years in hard work repaying debts.",
+    "⭐ Twist: the original necklace was fake – worth only 500 francs.",
+    "Theme: vanity and pride lead to ruin; honesty would have saved them.",
+    "Likely long answer: Matilda's character, or 'pride goes before a fall'."
+   ]
   },
   {
    "id": "c73ec41d5",
@@ -2962,7 +3551,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "29 Dec",
    "due": "2026-12-29",
-   "mid": 1.5
+   "mid": 1.5,
+   "points": [
+    "Sulekha (Bholi) was slow, pockmarked and stammered – neglected by her family.",
+    "Her teacher's kindness gives her confidence and she learns to speak and read.",
+    "Her marriage is fixed with old, lame Bishamber, who then demands 5,000 rupees dowry.",
+    "⭐ Bholi refuses to marry the greedy man – she stands up against dowry.",
+    "Theme: education empowers girls; gender discrimination.",
+    "Likely long answer: the teacher's role, or Bholi's transformation."
+   ]
   },
   {
    "id": "c244dd788",
@@ -2999,7 +3596,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "30 Dec",
    "due": "2026-12-30",
-   "mid": 1.5
+   "mid": 1.5,
+   "points": [
+    "A play: a historian of the future recalls a Martian plan to invade Earth.",
+    "Characters: Think-Tank (proud, big-headed leader), Noodle, Omega, Iota, Oop.",
+    "Martians misread a Mother Goose book of nursery rhymes ('Humpty Dumpty', 'Mistress Mary').",
+    "⭐ Think-Tank decides Earth is too dangerous and cancels the invasion – a book saved the Earth.",
+    "Theme: humour, satire on arrogance and false knowledge.",
+    "Likely long answer: Think-Tank's character, or how a book saved the Earth."
+   ]
   },
   {
    "id": "c0cfbf7e5",
@@ -3036,7 +3641,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "13 Dec",
    "due": "2026-12-13",
-   "mid": 5.0
+   "mid": 5.0,
+   "points": [
+    "Types: complaint, enquiry, placing an order, letter to the editor.",
+    "⭐ Format: sender's address, date, receiver's address, subject, salutation, body, 'Yours faithfully/sincerely', name.",
+    "Body in 3 short paragraphs: purpose, details, request or action wanted.",
+    "Formal tone, no short forms or slang; about 100–120 words.",
+    "Practise: complaint about a faulty product; letter to the editor on pollution or stray animals."
+   ]
   },
   {
    "id": "c1b50b57c",
@@ -3073,7 +3685,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "20 Dec",
    "due": "2026-12-20",
-   "mid": 5.0
+   "mid": 5.0,
+   "points": [
+    "Describe a chart, graph, table or data cue in about 100–120 words.",
+    "Structure: introduction (what it shows), body (trends, highest and lowest, comparisons), conclusion.",
+    "⭐ Use the exact figures from the cue; no personal opinions.",
+    "Useful words: increased steadily, fell sharply, peaked at, remained constant, in contrast.",
+    "Give a title and keep paragraphs clear – marks for content, organisation and accuracy."
+   ]
   },
   {
    "id": "c60b74a91",
@@ -3106,7 +3725,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "31 Dec",
    "due": "2026-12-31",
-   "mid": 20.0
+   "mid": 20.0,
+   "points": [
+    "Two passages, 10 marks each: one factual/discursive, one case-based or literary.",
+    "Read the questions first, then the passage; underline the lines that answer them.",
+    "Question types: MCQ, short answer, vocabulary (synonym/antonym), inference, tone.",
+    "⭐ Answer short questions in your own words and within the word limit.",
+    "Spend about 20–25 minutes on both passages."
+   ]
   },
   {
    "id": "c50a5c468",
@@ -3143,7 +3769,59 @@ window.STUDY_DATA = {
    ],
    "studyOn": "Every week",
    "due": "2026-12-31",
-   "mid": 10.0
+   "mid": 10.0,
+   "points": [
+    "Tenses: time words decide the tense; present perfect vs simple past.",
+    "Modals: can/could (ability), may/might (possibility), must/should (duty), would (polite request).",
+    "Determiners: a/an/the, some/any, few/a few, little/a little, each/every.",
+    "⭐ Subject–verb agreement: 'Each of the boys is…'; with neither…nor the verb follows the nearer subject.",
+    "⭐ Reported speech: change pronouns, shift tense back, change time words (now → then); questions use if/whether.",
+    "Question types: gap filling, error correction (editing), sentence transformation."
+   ]
+  },
+  {
+   "id": "cf9a29449",
+   "subject": "French",
+   "name": "Leçon 1 La rentrée",
+   "marks": "2–3 marks",
+   "ask": [
+    [
+     [
+      "What is 'la rentrée'?",
+      0
+     ],
+     [
+      "going back to school in September after the summer holidays",
+      1
+     ]
+    ],
+    [
+     [
+      "What is the last class of the lycée called?",
+      0
+     ],
+     [
+      "la terminale",
+      1
+     ]
+    ],
+    [
+     [
+      "Show me the textbook exercises for this lesson done in your notebook.",
+      0
+     ]
+    ]
+   ],
+   "studyOn": "4 Dec",
+   "due": "2026-12-04",
+   "mid": 2.5,
+   "points": [
+    "'La rentrée' = going back to school in September after the summer holidays.",
+    "⭐ French school system: maternelle → primaire → collège (6e to 3e, brevet) → lycée (2de, 1re, terminale, bac).",
+    "School words: l'emploi du temps, les fournitures scolaires, la cantine, le proviseur, une note (out of 20).",
+    "Describe your school day and first day back using the présent and passé composé.",
+    "Textbook Q&A: compare school life in France and India (short answers)."
+   ]
   },
   {
    "id": "c0c429d7e",
@@ -3180,7 +3858,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "4 Dec",
    "due": "2026-12-04",
-   "mid": 2.5
+   "mid": 2.5,
+   "points": [
+    "Le bac = the final exam at the end of lycée; choosing studies and a career after it.",
+    "Higher studies: l'université, les grandes écoles, un diplôme, un stage.",
+    "Career words: ingénieur, médecin, avocat, professeur, informaticien.",
+    "⭐ Talk about future plans: Je veux devenir… / Je voudrais… / futur simple (je serai).",
+    "Textbook Q&A and vocabulary questions on the lesson."
+   ]
   },
   {
    "id": "cd758e5f4",
@@ -3217,7 +3902,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "10 Dec",
    "due": "2026-12-10",
-   "mid": 2.5
+   "mid": 2.5,
+   "points": [
+    "Ways to find a job: les petites annonces, une agence, Internet.",
+    "⭐ Key words: un entretien (interview), le chômage (unemployment), un emploi, le salaire, un CV.",
+    "Lettre de motivation = covering letter; part-time jobs (petits boulots) for students.",
+    "Practise describing your dream job and the qualities it needs.",
+    "Textbook Q&A and vocabulary questions on the lesson."
+   ]
   },
   {
    "id": "c675c651c",
@@ -3254,7 +3946,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "14 Dec",
    "due": "2026-12-14",
-   "mid": 2.5
+   "mid": 2.5,
+   "points": [
+    "Kinds of reading: roman, bande dessinée (BD), conte, poésie, roman policier, magazine.",
+    "⭐ False friend: une librairie = bookshop; une bibliothèque = library.",
+    "Famous French BD heroes: Astérix, Tintin; writers like Victor Hugo, Jules Verne.",
+    "Give your opinion on reading: J'aime lire… parce que…",
+    "Textbook Q&A and vocabulary questions on the lesson."
+   ]
   },
   {
    "id": "c906a3fbb",
@@ -3291,7 +3990,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "15 Dec",
    "due": "2026-12-15",
-   "mid": 2.5
+   "mid": 2.5,
+   "points": [
+    "Media: la presse (journal, magazine), la radio, la télévision, Internet, les réseaux sociaux.",
+    "Press words: un quotidien (daily), un hebdomadaire (weekly), un mensuel (monthly), la une (front page).",
+    "⭐ Advantages and disadvantages of TV/Internet – favourite short answer and writing topic.",
+    "Opinion phrases: À mon avis…, Je pense que…, D'un côté… de l'autre…",
+    "Textbook Q&A and vocabulary questions on the lesson."
+   ]
   },
   {
    "id": "cc6491380",
@@ -3328,7 +4034,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "17 Dec",
    "due": "2026-12-17",
-   "mid": 2.5
+   "mid": 2.5,
+   "points": [
+    "'Chacun ses goûts' = everyone has their own tastes – hobbies, fashion, music, food.",
+    "⭐ Likes and dislikes: aimer, adorer, préférer, détester + le/la/les (J'aime la musique).",
+    "Hobbies: faire du sport, jouer au foot, jouer du piano, la lecture, la danse.",
+    "Describe your own hobbies – useful for the letter and short writing.",
+    "Textbook Q&A and vocabulary questions on the lesson."
+   ]
   },
   {
    "id": "c23800601",
@@ -3365,7 +4078,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "19 Dec",
    "due": "2026-12-19",
-   "mid": 2.5
+   "mid": 2.5,
+   "points": [
+    "Health words: la santé, faire de l'exercice, un régime équilibré, le sommeil.",
+    "Illness: J'ai mal à la tête / au ventre / aux dents; la fièvre, un rhume, le médecin, l'ordonnance.",
+    "⭐ Giving advice: Il faut + infinitive, Il faut que + subjunctive, imperative (Mangez des fruits !).",
+    "Tips for staying fit – a common writing topic.",
+    "Textbook Q&A and vocabulary questions on the lesson."
+   ]
   },
   {
    "id": "c28a2901f",
@@ -3402,7 +4122,59 @@ window.STUDY_DATA = {
    ],
    "studyOn": "21 Dec",
    "due": "2026-12-21",
-   "mid": 2.5
+   "mid": 2.5,
+   "points": [
+    "Words: la pollution (de l'air, de l'eau, sonore), les déchets, recycler, protéger, économiser.",
+    "Big issues: le réchauffement climatique, la couche d'ozone, les énergies renouvelables.",
+    "⭐ How to protect the environment (Il faut… / On doit…) – favourite writing topic.",
+    "Daily actions: save water and electricity, sort waste (le tri sélectif), plant trees.",
+    "Textbook Q&A and vocabulary questions on the lesson."
+   ]
+  },
+  {
+   "id": "cf64654d0",
+   "subject": "French",
+   "name": "Leçon 9 C'est la fête",
+   "marks": "2–3 marks",
+   "ask": [
+    [
+     [
+      "Say 'Christmas' and 'New Year's Day' in French.",
+      0
+     ],
+     [
+      "Noël; le jour de l'An",
+      1
+     ]
+    ],
+    [
+     [
+      "What do French people eat on la Chandeleur?",
+      0
+     ],
+     [
+      "crêpes – on 2 February",
+      1
+     ]
+    ],
+    [
+     [
+      "Show me the textbook exercises for this lesson done in your notebook.",
+      0
+     ]
+    ]
+   ],
+   "studyOn": "26 Dec",
+   "due": "2026-12-26",
+   "mid": 2.5,
+   "points": [
+    "Winter festivals: Noël (25 décembre), la Saint-Sylvestre (31 décembre), le jour de l'An (1er janvier).",
+    "L'Épiphanie (6 janvier) – galette des rois with a hidden fève; la Chandeleur (2 février) – crêpes.",
+    "Poisson d'avril (1er avril), fête du Travail (1er mai, muguet), fête de la Musique (21 juin).",
+    "⭐ La fête nationale: le 14 juillet – défilé and feux d'artifice (storming of the Bastille, 1789).",
+    "Words: fêter, célébrer, un cadeau, un défilé, les feux d'artifice.",
+    "Compare with festivals you celebrate (Diwali, Eid) – short answer or letter topic."
+   ]
   },
   {
    "id": "ccec72099",
@@ -3439,7 +4211,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "23 Dec",
    "due": "2026-12-23",
-   "mid": 2.5
+   "mid": 2.5,
+   "points": [
+    "⭐ Symbols of France: motto Liberté, Égalité, Fraternité; blue-white-red flag; Marianne; anthem La Marseillaise; the rooster.",
+    "Fête nationale: le 14 juillet.",
+    "Government: le Président (elected for 5 years), le Premier ministre, le Parlement (Assemblée nationale + Sénat).",
+    "France is called 'l'Hexagone'; overseas regions include Guadeloupe, Martinique, La Réunion.",
+    "Textbook Q&A and vocabulary questions on the lesson."
+   ]
   },
   {
    "id": "ce964787a",
@@ -3476,7 +4255,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "4 Dec",
    "due": "2026-12-04",
-   "mid": 5.0
+   "mid": 5.0,
+   "points": [
+    "⭐ Always asked (5 marks): présent, passé composé, imparfait, futur simple, futur proche, passé récent, impératif.",
+    "Passé composé: avoir + participle; être with movement verbs and reflexive verbs (agreement: elle est allée).",
+    "Imparfait: nous-stem + -ais, -ais, -ait, -ions, -iez, -aient (être → ét-).",
+    "Futur simple: infinitive + -ai, -as, -a, -ons, -ez, -ont; irregular stems ser-, aur-, ir-, fer-, viendr-, verr-, pourr-.",
+    "Futur proche = aller + infinitive; passé récent = venir de + infinitive.",
+    "Irregular participles: fait, pris, vu, eu, été, mis, dit, écrit, venu, lu."
+   ]
   },
   {
    "id": "c396cd98a",
@@ -3513,7 +4300,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "10 Dec",
    "due": "2026-12-10",
-   "mid": 3.0
+   "mid": 3.0,
+   "points": [
+    "COD (me, te, le, la, nous, vous, les): Je vois Marie → Je la vois.",
+    "COI (me, te, lui, nous, vous, leur) replaces à + person: Je parle à Paul → Je lui parle.",
+    "y replaces à + place/thing (J'y vais); en replaces de + noun or a quantity (J'en ai deux).",
+    "⭐ Position: before the verb; in passé composé before avoir/être (Je l'ai vu); after a positive imperative (Donne-le-moi).",
+    "Toniques: moi, toi, lui, elle, nous, vous, eux, elles – after prepositions (avec moi) and in 'C'est moi'.",
+    "Passé composé agrees with a COD placed before: Les pommes ? Je les ai mangées."
+   ]
   },
   {
    "id": "cf1c9510d",
@@ -3550,7 +4345,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "16 Dec",
    "due": "2026-12-16",
-   "mid": 3.0
+   "mid": 3.0,
+   "points": [
+    "ne … pas goes around the conjugated verb; ne → n' before a vowel.",
+    "Other negatives: ne … jamais, ne … plus, ne … rien, ne … personne, ne … que, ne … ni … ni.",
+    "⭐ After a negative, un/une/des become de: J'ai un chat → Je n'ai pas de chat.",
+    "Passé composé: Je n'ai pas mangé – but Je n'ai vu personne (personne after the participle).",
+    "Answer questions in the negative: Tu as quelque chose ? – Non, je n'ai rien."
+   ]
   },
   {
    "id": "c3b7fbd19",
@@ -3587,7 +4389,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "18 Dec",
    "due": "2026-12-18",
-   "mid": 3.0
+   "mid": 3.0,
+   "points": [
+    "Three ways: intonation (Tu viens ?), Est-ce que (Est-ce que tu viens ?), inversion (Viens-tu ?).",
+    "⭐ Question words: qui, que / qu'est-ce que, où, quand, comment, pourquoi, combien, quel.",
+    "Inversion with il/elle after a vowel adds -t-: A-t-il un frère ?",
+    "Quel agrees with the noun: quel, quelle, quels, quelles (Quelle heure est-il ?).",
+    "Board type: make a question for the underlined word in the answer."
+   ]
   },
   {
    "id": "c52c09652",
@@ -3624,7 +4433,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "20 Dec",
    "due": "2026-12-20",
-   "mid": 3.0
+   "mid": 3.0,
+   "points": [
+    "Statement: Il dit : « Je suis fatigué. » → Il dit qu'il est fatigué.",
+    "Change pronouns and possessives: je → il/elle, mon → son, nous → ils.",
+    "Yes/no question → si; qu'est-ce que → ce que; où, quand, pourquoi stay the same.",
+    "Imperative → de + infinitive: « Viens ici ! » → Elle dit de venir ici.",
+    "⭐ With 'il dit' (present) the tense of the verb does not change."
+   ]
   },
   {
    "id": "cfbc5d33b",
@@ -3661,7 +4477,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "24 Dec",
    "due": "2026-12-24",
-   "mid": 3.0
+   "mid": 3.0,
+   "points": [
+    "qui = subject, followed by a verb: La fille qui chante est ma sœur.",
+    "que = object, followed by subject + verb: Le livre que je lis est bon.",
+    "où = place or time: La ville où j'habite; le jour où il est venu.",
+    "⭐ dont replaces de + noun: Le film dont je parle (parler de).",
+    "Board type: join two sentences with the right relative pronoun."
+   ]
   },
   {
    "id": "ce8cc0b33",
@@ -3698,7 +4521,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "25 Dec",
    "due": "2026-12-25",
-   "mid": 3.0
+   "mid": 3.0,
+   "points": [
+    "Adjectives: mon/ma/mes, ton/ta/tes, son/sa/ses, notre/nos, votre/vos, leur/leurs.",
+    "They agree with the thing owned, not the owner: sa mère = his or her mother.",
+    "⭐ Before a feminine word starting with a vowel use mon/ton/son: mon amie, son école.",
+    "Pronouns: le mien, la mienne, les miens, les miennes (also le tien, le sien, le nôtre, le vôtre, le leur).",
+    "Replace the noun: C'est mon livre → C'est le mien."
+   ]
   },
   {
    "id": "c42fc88fd",
@@ -3735,7 +4565,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "26 Dec",
    "due": "2026-12-26",
-   "mid": 3.0
+   "mid": 3.0,
+   "points": [
+    "Adjectives: ce (masc.), cet (masc. before vowel/h: cet homme), cette (fem.), ces (plural).",
+    "Pronouns: celui, celle, ceux, celles.",
+    "Add -ci (this one) or -là (that one): celui-ci, celle-là.",
+    "⭐ Pronoun + de / qui / que: celui de Paul (Paul's), celle qui chante.",
+    "Board type: fill in the blank with the correct form."
+   ]
   },
   {
    "id": "cf2cbb624",
@@ -3772,7 +4609,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "27 Dec",
    "due": "2026-12-27",
-   "mid": 3.0
+   "mid": 3.0,
+   "points": [
+    "Formation: ils-form of the present minus -ent + -e, -es, -e, -ions, -iez, -ent (ils parlent → que je parle).",
+    "⭐ Irregular: que je sois, que j'aie, que j'aille, que je fasse, que je puisse, que je sache, que je veuille.",
+    "Used after: il faut que, vouloir que, souhaiter que, pour que, avant que, bien que, être content que.",
+    "Wish, feeling or necessity → subjunctive; but espérer que takes the indicative.",
+    "Practise: Il faut que tu (finir) → que tu finisses."
+   ]
   },
   {
    "id": "cf46962cc",
@@ -3809,7 +4653,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "13 Dec",
    "due": "2026-12-13",
-   "mid": 10.0
+   "mid": 10.0,
+   "points": [
+    "Format: place and date top right (Abu Dhabi, le 3 décembre 2026), Cher/Chère + name, body, closing, your name.",
+    "⭐ Opening: Comment vas-tu ? / Merci pour ta lettre. Closing: Grosses bises, Amitiés, À bientôt.",
+    "Use the 'tu' form all through; keep to the word limit (about 80–100 words).",
+    "Common topics: holidays, a festival, birthday, school trip, health, environment.",
+    "Mix tenses – passé composé for past events, futur for plans – to score higher."
+   ]
   },
   {
    "id": "c18a40fd2",
@@ -3846,7 +4697,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "3 Dec",
    "due": "2026-12-03",
-   "mid": 2.0
+   "mid": 2.0,
+   "points": [
+    "Communication cycle: sender → message → channel → receiver → feedback.",
+    "Verbal (spoken, written), non-verbal (gestures, facial expressions, posture, eye contact) and visual communication.",
+    "⭐ 7 Cs: clear, concise, concrete, correct, coherent, complete, courteous.",
+    "Barriers: physical, language, emotional, cultural – and how to overcome them.",
+    "Active listening and giving useful feedback."
+   ]
   },
   {
    "id": "c8a976a21",
@@ -3883,7 +4741,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "5 Dec",
    "due": "2026-12-05",
-   "mid": 2.0
+   "mid": 2.0,
+   "points": [
+    "Stress: causes and management – exercise, yoga, meditation, sleep, planning time.",
+    "Self-awareness: know your strengths and weaknesses.",
+    "Self-motivation: internal vs external motivation.",
+    "⭐ SMART goals: Specific, Measurable, Achievable, Realistic, Time-bound.",
+    "Time management: prioritise tasks, make a to-do list, avoid procrastination."
+   ]
   },
   {
    "id": "c09d5b210",
@@ -3920,7 +4785,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "11 Dec",
    "due": "2026-12-11",
-   "mid": 2.0
+   "mid": 2.0,
+   "points": [
+    "Operating system: runs the computer (Windows, Linux, macOS, Android).",
+    "Basic operations: files and folders, saving, keyboard shortcuts.",
+    "⭐ Protect your computer: antivirus, firewall, strong passwords, updates, backups.",
+    "Threats: virus, worm, trojan, spyware, phishing emails.",
+    "Regular care: keep it dust-free, clean up disk space, scan for viruses."
+   ]
   },
   {
    "id": "cc0dfc89c",
@@ -3957,7 +4829,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "14 Dec",
    "due": "2026-12-14",
-   "mid": 2.0
+   "mid": 2.0,
+   "points": [
+    "Entrepreneur = someone who starts their own business and takes the risk.",
+    "⭐ Qualities: confidence, hard work, creativity, patience, risk-taking, decision-making.",
+    "Functions: spot an opportunity, make decisions, manage resources, take risks.",
+    "Myths about entrepreneurship and entrepreneurship as a career option.",
+    "Role of entrepreneurs in society: jobs, new products, economic growth."
+   ]
   },
   {
    "id": "c3f608a4e",
@@ -3994,7 +4873,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "16 Dec",
    "due": "2026-12-16",
-   "mid": 2.0
+   "mid": 2.0,
+   "points": [
+    "Sustainable development: meet today's needs without harming future generations.",
+    "⭐ 17 UN Sustainable Development Goals (2015) – know a few: no poverty, zero hunger, quality education, clean water, climate action.",
+    "Problems we face: pollution, deforestation, climate change, waste.",
+    "Green jobs and the green economy.",
+    "Our role: save water and energy, reduce-reuse-recycle."
+   ]
   },
   {
    "id": "cf8fddd38",
@@ -4035,7 +4921,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "18 Dec",
    "due": "2026-12-18",
-   "mid": 7.0
+   "mid": 7.0,
+   "points": [
+    "⭐ AI Project Cycle: problem scoping → data acquisition → data exploration → modelling → evaluation → deployment.",
+    "Problem scoping with the 4Ws canvas: Who, What, Where, Why; problem statement template.",
+    "Three domains of AI: Data Science, Computer Vision, Natural Language Processing – with examples.",
+    "Ethical frameworks: sector-based and value-based.",
+    "Bioethics principles: respect autonomy, do no harm, ensure maximum benefit, give justice.",
+    "Issues: AI bias, data privacy, fairness – learn the case study example."
+   ]
   },
   {
    "id": "cf46e2282",
@@ -4072,7 +4966,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "20 Dec",
    "due": "2026-12-20",
-   "mid": 11.0
+   "mid": 11.0,
+   "points": [
+    "AI ⊃ Machine Learning ⊃ Deep Learning.",
+    "Rule-based vs learning-based models.",
+    "⭐ Supervised (labelled data), unsupervised (unlabelled data) and reinforcement (rewards) learning.",
+    "Classification = discrete labels (spam / not spam); regression = continuous values (price); clustering = groups without labels.",
+    "Neural network: input, hidden and output layers; deep learning uses many hidden layers.",
+    "Training data vs testing data; features vs labels."
+   ]
   },
   {
    "id": "cb11855ad",
@@ -4109,7 +5011,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "23 Dec",
    "due": "2026-12-23",
-   "mid": 10.0
+   "mid": 10.0,
+   "points": [
+    "Evaluate on test data to check how reliable a model is; train-test split (e.g. 80 : 20).",
+    "⭐ Confusion matrix: True Positive, True Negative, False Positive, False Negative.",
+    "⭐ Accuracy = (TP + TN) ÷ total; Precision = TP ÷ (TP + FP); Recall = TP ÷ (TP + FN).",
+    "F1 score = 2 × Precision × Recall ÷ (Precision + Recall).",
+    "Choose the metric by cost of mistakes: missing a disease (FN) → recall; spam blocking real mail (FP) → precision.",
+    "Practise one full numerical from a confusion matrix – common 4–5 mark question."
+   ]
   },
   {
    "id": "ca316fa06",
@@ -4146,7 +5056,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "25 Dec",
    "due": "2026-12-25",
-   "mid": 0.0
+   "mid": 0.0,
+   "points": [
+    "No-code AI tools build models without coding – syllabus tool: Orange Data Mining.",
+    "Statistical data = numbers in tables; used to find patterns and predict.",
+    "Orange steps: File → Data Table → visualise (scatter plot) → model → Test and Score.",
+    "Case study: Palmer Penguins – predict species from bill and flipper length and body mass.",
+    "Assessed in the 50 practical marks – keep the practical file entry ready."
+   ]
   },
   {
    "id": "c92e2801b",
@@ -4187,7 +5104,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "27 Dec",
    "due": "2026-12-27",
-   "mid": 4.0
+   "mid": 4.0,
+   "points": [
+    "Computer vision lets machines understand images and video – face unlock, self-driving cars, medical scans.",
+    "CV tasks: classification, classification + localisation, object detection, instance segmentation.",
+    "⭐ Pixel = smallest unit of an image; resolution = width × height; grayscale 0 (black) to 255 (white).",
+    "Colour images use RGB – 3 channels, each 0 to 255.",
+    "Convolution: a kernel slides over the image to pick out features like edges.",
+    "⭐ CNN layers: convolution → ReLU → pooling → fully connected."
+   ]
   },
   {
    "id": "cac8aede9",
@@ -4224,7 +5149,15 @@ window.STUDY_DATA = {
    ],
    "studyOn": "29 Dec",
    "due": "2026-12-29",
-   "mid": 8.0
+   "mid": 8.0,
+   "points": [
+    "NLP helps computers understand human language – chatbots, translation, voice assistants, sentiment analysis.",
+    "Script bot (fixed rules) vs smart bot (learns, flexible).",
+    "Human vs computer language: syntax, semantics and ambiguity.",
+    "⭐ Text normalisation: sentence segmentation, tokenisation, removing stopwords, lower case, stemming vs lemmatisation.",
+    "⭐ Bag of Words: make a vocabulary, then count each word per document.",
+    "TFIDF = TF × log(N ÷ DF) – rare words get a higher value."
+   ]
   },
   {
    "id": "ce4e264f7",
@@ -4261,7 +5194,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "31 Dec",
    "due": "2026-12-31",
-   "mid": 0.0
+   "mid": 0.0,
+   "points": [
+    "Python basics: variables, data types, input/print, operators.",
+    "if-elif-else, for and while loops, lists.",
+    "⭐ Libraries: NumPy (arrays), Pandas (DataFrame, read_csv), Matplotlib (line, bar, scatter, pie charts).",
+    "Practical file: at least 15 programs, written and output pasted.",
+    "Practical exam: programs, practical file, project and viva."
+   ]
   },
   {
    "id": "c2888729f",
@@ -4290,7 +5230,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "7 Dec",
    "due": "2026-12-07",
-   "mid": 0.0
+   "mid": 0.0,
+   "points": [
+    "Write the lesson name from your school book; ask the teacher which lessons are in the exam.",
+    "Read the lesson aloud every day with correct vowel marks (harakat).",
+    "Know the main idea – say it in 2–3 sentences.",
+    "Answer who / what / where / why questions (من، ماذا، أين، لماذا).",
+    "Practise one unseen passage of the same length."
+   ]
   },
   {
    "id": "caf5a1e15",
@@ -4319,7 +5266,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "4 Dec",
    "due": "2026-12-04",
-   "mid": 0.0
+   "mid": 0.0,
+   "points": [
+    "Make a word list: Arabic word, meaning, plural and opposite.",
+    "Learn about 10 words a day and revise them with flashcards.",
+    "Know singular/plural (مفرد / جمع) and masculine/feminine forms.",
+    "Use each new word in a short sentence.",
+    "Usual questions: matching, fill in the blanks, synonyms and opposites."
+   ]
   },
   {
    "id": "c3a507cae",
@@ -4348,7 +5302,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "17 Dec",
    "due": "2026-12-17",
-   "mid": 0.0
+   "mid": 0.0,
+   "points": [
+    "Practise a paragraph on common topics: my school, my family, UAE National Day, my hobby.",
+    "Structure: introduction, 2–3 points, conclusion.",
+    "Use linking words: و، ثم، لكن، لأن.",
+    "Check spelling: hamza, taa marbuta (ة) and joined letters.",
+    "Learn 5–6 ready sentences you can use in any topic; write neatly."
+   ]
   },
   {
    "id": "c31398762",
@@ -4377,7 +5338,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "26 Dec",
    "due": "2026-12-26",
-   "mid": 0.0
+   "mid": 0.0,
+   "points": [
+    "Find the grammar rule taught in this lesson and write it in your own words.",
+    "Learn 3 example sentences for the rule from the book.",
+    "Nominal sentence: subject + predicate (المبتدأ والخبر); verbal sentence: verb + doer (الفعل والفاعل).",
+    "Past, present and command verbs (الماضي، المضارع، الأمر) with all pronouns.",
+    "Redo the textbook exercises without looking at the answers."
+   ]
   },
   {
    "id": "c06931b4c",
@@ -4406,7 +5374,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "8 Dec",
    "due": "2026-12-08",
-   "mid": 0.0
+   "mid": 0.0,
+   "points": [
+    "Write the unit name from your school book; ask the teacher which units are in the exam.",
+    "Make a glossary of key words and their meanings.",
+    "Learn the important dates, people and places in the unit.",
+    "Link answers to UAE values: tolerance, respect, responsibility, national identity.",
+    "Practise short answers and value-based questions with examples."
+   ]
   },
   {
    "id": "c51a06358",
@@ -4435,7 +5410,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "21 Dec",
    "due": "2026-12-21",
-   "mid": 0.0
+   "mid": 0.0,
+   "points": [
+    "Write the unit name from your school book; ask the teacher which units are in the exam.",
+    "Make a glossary of key words and their meanings.",
+    "Learn the important dates, people and places in the unit.",
+    "Link answers to UAE values: tolerance, respect, responsibility, national identity.",
+    "Practise short answers and value-based questions with examples."
+   ]
   },
   {
    "id": "cbee28a01",
@@ -4464,7 +5446,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "28 Dec",
    "due": "2026-12-28",
-   "mid": 0.0
+   "mid": 0.0,
+   "points": [
+    "Write the unit name from your school book; ask the teacher which units are in the exam.",
+    "Make a glossary of key words and their meanings.",
+    "Learn the important dates, people and places in the unit.",
+    "Link answers to UAE values: tolerance, respect, responsibility, national identity.",
+    "Practise short answers and value-based questions with examples."
+   ]
   },
   {
    "id": "c90f72a16",
@@ -4493,7 +5482,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "6 Dec",
    "due": "2026-12-06",
-   "mid": 0.0
+   "mid": 0.0,
+   "points": [
+    "Write the lesson name from your school book; ask the teacher what the exam covers.",
+    "Read the lesson fully once, then make a one-page summary.",
+    "Learn the key words, definitions and facts.",
+    "Answer the textbook and notebook questions again from memory.",
+    "Revise with a past school test or worksheet."
+   ]
   },
   {
    "id": "c8a57e249",
@@ -4522,7 +5518,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "12 Dec",
    "due": "2026-12-12",
-   "mid": 0.0
+   "mid": 0.0,
+   "points": [
+    "Write the lesson name from your school book; ask the teacher what the exam covers.",
+    "Read the lesson fully once, then make a one-page summary.",
+    "Learn the key words, definitions and facts.",
+    "Answer the textbook and notebook questions again from memory.",
+    "Revise with a past school test or worksheet."
+   ]
   },
   {
    "id": "cc632ba1a",
@@ -4551,7 +5554,14 @@ window.STUDY_DATA = {
    ],
    "studyOn": "24 Dec",
    "due": "2026-12-24",
-   "mid": 0.0
+   "mid": 0.0,
+   "points": [
+    "Write the lesson name from your school book; ask the teacher what the exam covers.",
+    "Read the lesson fully once, then make a one-page summary.",
+    "Learn the key words, definitions and facts.",
+    "Answer the textbook and notebook questions again from memory.",
+    "Revise with a past school test or worksheet."
+   ]
   }
  ],
  "plan": [
@@ -4569,6 +5579,7 @@ window.STUDY_DATA = {
    "date": "2026-12-04",
    "label": "Fri 4 Dec",
    "chapters": [
+    "cf9a29449",
     "c0c429d7e",
     "ce964787a",
     "caf5a1e15"
@@ -4830,7 +5841,8 @@ window.STUDY_DATA = {
    "chapters": [
     "ca9b7fffc",
     "c42fc88fd",
-    "c31398762"
+    "c31398762",
+    "cf64654d0"
    ],
    "tests": [
     "t6"

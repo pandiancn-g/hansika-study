@@ -109,7 +109,8 @@ button { cursor: pointer; }
   min-height: 76px;
   transition: opacity .2s;
 }
-.chap .body { flex: 1; min-width: 0; }
+.chap { flex-wrap: wrap; }
+.chap .body { flex: 1 1 0; min-width: 0; }
 .chap .name { font-size: 18px; font-weight: 700; overflow-wrap: anywhere; }
 .chap.big .name { font-size: 19px; }
 .chap .meta { font-size: 14px; color: var(--muted); margin-top: 3px; }
@@ -206,6 +207,31 @@ button { cursor: pointer; }
 .chapter-item .top .body { flex: 1; min-width: 0; }
 .chapter-item { border-left: 7px solid var(--c, var(--coral)); }
 .chapter-item.is-done { background: #F3FBF5; }
+
+/* ---------- Key points (tap a chapter) ---------- */
+[data-kp] { cursor: pointer; border-radius: 10px; }
+[data-kp]:focus-visible { outline: 3px solid var(--c, var(--coral)); outline-offset: 3px; }
+.kp-hint {
+  display: inline-flex; align-items: center; gap: 4px; margin-top: 6px;
+  font-size: 14px; font-weight: 700; color: var(--c, var(--coral));
+}
+.kp-arrow { display: inline-block; transition: transform .2s; }
+[aria-expanded="true"] .kp-arrow { transform: rotate(180deg); }
+.kp-list {
+  flex-basis: 100%; min-width: 0;
+  list-style: none; margin: 10px 0 0; padding: 10px 12px;
+  background: #FFF8EF; border-radius: 14px; border: 1px solid var(--line);
+  font-size: 15px; line-height: 1.45; overflow-wrap: anywhere;
+}
+.chap .kp-list { margin-top: 0; }
+.kp-list[hidden] { display: none; }
+.kp-list li { position: relative; padding-left: 20px; margin: 6px 0; }
+.kp-list li::before {
+  content: ''; position: absolute; left: 5px; top: 0.6em;
+  width: 7px; height: 7px; border-radius: 50%; background: var(--c, var(--coral));
+}
+.kp-list li.star { font-weight: 700; }
+.kp-list li.star::before { content: '\2B50'; width: auto; height: auto; background: none; left: 0; top: 0; font-size: 13px; }
 
 .ask {
   margin-top: 12px; padding: 12px 14px;
