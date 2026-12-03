@@ -3,6 +3,14 @@
 
   var D = window.STUDY_DATA;
   var KEY = 'hansikaStudy.v1';
+  var AUTH_KEY = 'hansikaStudy.auth';
+  // Light lock only: anyone reading this public code can bypass it. Keys are
+  // SHA-256 of username + ':' + password + ':' + SALT; no passwords are stored.
+  var SALT = 'hansika-study:v1:9f3c2a';
+  var USERS = {
+    '928d5f2f11511597a6f49f695b631e52f3408817211a9e0c9591ddbffea587ac': { user: 'hansika', role: 'student' },
+    '7200c65d25c19a25bd7a4d4b46640e1617a8a55e8973daff11c11845576d527a': { user: 'admin', role: 'admin' }
+  };
   var TZ = 'Asia/Dubai';
   var TARGET = 75;
   var LEVELS = [[0, 'Beginner'], [200, 'Bronze'], [500, 'Silver'], [900, 'Gold'], [1200, 'Topper']];
@@ -31,6 +39,7 @@
   var PLAN_END = D.plan[D.plan.length - 1].date;
 
   var S = load();
+  var auth = loadAuth();
   var ui = { tab: 'today', subject: sessionGet('subject') || D.subjects[0].name, ask: {}, answers: {}, backupCode: '', restoreMsg: null };
   var today = todayISO();
 
@@ -70,6 +79,21 @@
     S.updated = new Date().toISOString();
     try { localStorage.setItem(KEY, JSON.stringify(S)); }
     catch (e) { toast('Could not save on this phone – storage is full or blocked.'); }
+  }
+
+  function loadAuth() {
+    try {
+      var a = JSON.parse(localStorage.getItem(AUTH_KEY));
+      if (a && (a.role === 'student' || a.role === 'admin') && typeof a.user === 'string') return a;
+    } catch (e) { /* fall through */ }
+    return null;
+  }
+  function isAdmin() { return !!auth && auth.role === 'admin'; }
+
+  function sha256Hex(text) {
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buf) {
+      return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    });
   }
 
   function sessionGet(k) { try { return sessionStorage.getItem('hs.' + k); } catch (e) { return null; } }
@@ -228,6 +252,11 @@
 
   function render() {
     today = todayISO();
+    document.body.classList.toggle('locked', !auth);
+    if (!auth) {
+      app.innerHTML = viewLogin();
+      return;
+    }
     var tab = ui.tab;
     document.querySelectorAll('.tabbar a').forEach(function (a) {
       if (a.getAttribute('data-tab') === tab) a.setAttribute('aria-current', 'page');
@@ -235,6 +264,60 @@
     });
     var html = tab === 'chapters' ? viewChapters() : tab === 'tests' ? viewTests() : tab === 'progress' ? viewProgress() : viewToday();
     app.innerHTML = html;
+  }
+
+  function viewLogin() {
+    return '<section class="login"><div class="hero login-hero"><h1>📚 Study Tracker</h1>' +
+      '<div class="date">Log in to see the plan</div></div>' +
+      '<form class="card login-card" id="loginform" novalidate>' +
+      '<label for="lu">Username</label>' +
+      '<input id="lu" name="username" type="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" required>' +
+      '<label for="lp">Password</label>' +
+      '<input id="lp" name="password" type="password" autocomplete="current-password" required>' +
+      '<p class="err-msg" id="loginerr" role="alert"' + (ui.loginError ? '' : ' hidden') + '>' + esc(ui.loginError || '') + '</p>' +
+      '<button class="btn block" type="submit">Log in</button></form></section>';
+  }
+
+  function doLogin(form) {
+    var user = form.username.value.trim().toLowerCase();
+    var pass = form.password.value;
+    var err = document.getElementById('loginerr');
+    if (!window.crypto || !crypto.subtle) {
+      err.textContent = 'Please open this page over https.';
+      err.hidden = false;
+      return;
+    }
+    sha256Hex(user + ':' + pass + ':' + SALT).then(function (hash) {
+      var match = USERS[hash];
+      if (!match || match.user !== user) {
+        ui.loginError = 'Wrong username or password';
+        err.textContent = ui.loginError;
+        err.hidden = false;
+        form.password.value = '';
+        form.password.focus();
+        return;
+      }
+      auth = { user: match.user, role: match.role };
+      try { localStorage.setItem(AUTH_KEY, JSON.stringify(auth)); } catch (e) { /* stays logged in until reload */ }
+      ui.loginError = null;
+      ui.answers = {};
+      location.hash = '#today';
+      render();
+      window.scrollTo(0, 0);
+    });
+  }
+
+  function doLogout() {
+    if (!window.confirm('Log out on this phone? Ticks and marks stay saved.')) return;
+    auth = null;
+    try { localStorage.removeItem(AUTH_KEY); } catch (e) { /* ignore */ }
+    ui.answers = {};
+    ui.ask = {};
+    ui.backupCode = '';
+    ui.restoreMsg = null;
+    ui.loginError = null;
+    render();
+    window.scrollTo(0, 0);
   }
 
   function tickButton(c) {
@@ -257,7 +340,7 @@
   function paperCard(t) {
     var p = testPct(t);
     var right = p === null
-      ? '<a class="btn small" href="#tests">Enter marks</a>'
+      ? '<a class="btn small' + (isAdmin() ? '' : ' secondary') + '" href="#tests">' + (isAdmin() ? 'Enter marks' : 'See tests') + '</a>'
       : '<span class="pct ' + pctClass(p) + '">' + p + '%</span>';
     return '<div class="card paper-card"><div class="body"><span class="tag" style="--c:#E39400">📝 Paper</span>' +
       '<div class="name" style="font-weight:800;font-size:18px">' + esc(short(t.subject)) + '</div>' +
@@ -270,7 +353,7 @@
     var plan = PLAN[today];
     var h = '';
 
-    h += '<section class="hero"><h1>Hi Hansika 👋</h1><div class="date">' + esc(fmtLong(today)) + '</div>' +
+    h += '<section class="hero"><h1>' + (isAdmin() ? 'Parent view 👀' : 'Hi Hansika 👋') + '</h1><div class="date">' + esc(fmtLong(today)) + '</div>' +
       '<div class="pills"><span>🔥 ' + plural(st.streak, 'day') + '</span><span>⭐ ' + plural(st.points, 'point') + '</span>' +
       '<span>🏅 ' + esc(lv.name) + '</span></div>' +
       '<div class="msg">' + esc(message(st)) + '</div></section>';
@@ -371,15 +454,16 @@
   }
 
   function askBox(c) {
-    var show = !!ui.answers[c.id];
+    var admin = isAdmin();
+    var show = admin && !!ui.answers[c.id];
     var items = c.ask.map(function (segs) {
-      return '<li>' + segs.map(function (s) {
+      return '<li>' + segs.filter(function (s) { return admin || !s[1]; }).map(function (s) {
         return s[1] ? '<span class="ans">' + esc(s[0]) + '</span>' : esc(s[0]);
       }).join(' ') + '</li>';
     }).join('');
     return '<div class="ask' + (show ? '' : ' hide-answers') + '"><div class="ask-head"><span>Quiz time 🧠</span>' +
-      '<button type="button" class="btn small ghost" data-answers="' + c.id + '">' + (show ? 'Hide answers' : 'Show answers') + '</button></div>' +
-      '<ol>' + items + '</ol></div>';
+      (admin ? '<button type="button" class="btn small ghost" data-answers="' + c.id + '">' + (show ? 'Hide answers' : 'Show answers') + '</button>' : '') +
+      '</div><ol>' + items + '</ol></div>';
   }
 
   function testSummaryHTML() {
@@ -388,7 +472,7 @@
     var cls = pctClass(avg);
     var fill = avg === null ? 0 : Math.min(100, avg);
     var bg = cls === 'g' ? 'var(--green)' : cls === 'a' ? 'var(--amber)' : 'var(--red)';
-    var line = avg === null ? 'No marks yet – type the mark from each corrected paper.'
+    var line = avg === null ? (isAdmin() ? 'No marks yet – type the mark from each corrected paper.' : 'No marks yet.')
       : avg >= TARGET ? 'Above the 75% target – great going! 🎉'
         : (TARGET - avg) + '% below the 75% target – you can close the gap.';
     return '<div class="subjsum"><div><b>Average so far</b><div class="small muted">' +
@@ -400,7 +484,9 @@
   }
 
   function viewTests() {
-    var h = '<header class="pagehead"><h1>Tests</h1><p>Type the mark from the corrected paper.</p></header>';
+    var admin = isAdmin();
+    var h = '<header class="pagehead"><h1>Tests</h1><p>' +
+      (admin ? 'Type the mark from the corrected paper.' : 'Marks are entered by your parent.') + '</p></header>';
     h += '<div class="card" id="testsummary">' + testSummaryHTML() + '</div>';
     h += '<p class="tip">Points: 75% or more = +20 ⭐ · 55–74% = +10 ⭐</p>';
     D.tests.forEach(function (t) {
@@ -412,9 +498,13 @@
         '<div><div class="when">' + esc(fmtShort(t.date)) + '</div><div class="subj">' + esc(t.subject) + '</div></div>' +
         '<div>' + status + '</div>' +
         '<div class="chs">' + esc(t.chapters) + '</div>' +
-        '<div class="markrow"><input type="number" inputmode="decimal" min="0" max="' + t.outOf + '" step="0.5" ' +
-        'data-mark="' + t.id + '" aria-label="Marks for ' + esc(t.subject) + ' ' + esc(fmtShort(t.date)) + '" placeholder="–" value="' +
-        (m === undefined ? '' : fmtMarks(m)) + '"><span class="outof">/ ' + t.outOf + '</span>' +
+        '<div class="markrow">' +
+        (admin
+          ? '<input type="number" inputmode="decimal" min="0" max="' + t.outOf + '" step="0.5" ' +
+            'data-mark="' + t.id + '" aria-label="Marks for ' + esc(t.subject) + ' ' + esc(fmtShort(t.date)) + '" placeholder="–" value="' +
+            (m === undefined ? '' : fmtMarks(m)) + '">'
+          : '<span class="markval" data-markval="' + t.id + '">' + (m === undefined ? '–' : fmtMarks(m)) + '</span>') +
+        '<span class="outof">/ ' + t.outOf + '</span>' +
         '<span class="pct ' + pctClass(p) + '" data-pct="' + t.id + '">' + (p === null ? '–' : p + '%') + '</span></div>' +
         '<div class="markerr" data-err="' + t.id + '" hidden></div></div>';
     });
@@ -475,11 +565,17 @@
       '<p class="small muted" style="margin:0">Last backup code: ' + (S.lastBackup ? esc(fmtShort(S.lastBackup)) : 'never') + '</p>' +
       '<button type="button" class="btn block secondary" data-action="backup">📋 Copy backup code</button>' +
       (ui.backupCode ? '<textarea id="backupcode" readonly aria-label="Backup code">' + esc(ui.backupCode) + '</textarea>' : '') +
-      '<label class="small" for="restorecode"><b>Restore from code</b></label>' +
-      '<textarea id="restorecode" placeholder="Paste a backup code here" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>' +
-      '<button type="button" class="btn block ghost" data-action="restore">♻️ Restore from code</button>' +
-      (ui.restoreMsg ? '<p class="' + (ui.restoreMsg.ok ? 'ok-msg' : 'err-msg') + '" id="restoremsg">' + esc(ui.restoreMsg.text) + '</p>' : '') +
+      (isAdmin()
+        ? '<label class="small" for="restorecode"><b>Restore from code</b></label>' +
+          '<textarea id="restorecode" placeholder="Paste a backup code here" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>' +
+          '<button type="button" class="btn block ghost" data-action="restore">♻️ Restore from code</button>' +
+          (ui.restoreMsg ? '<p class="' + (ui.restoreMsg.ok ? 'ok-msg' : 'err-msg') + '" id="restoremsg">' + esc(ui.restoreMsg.text) + '</p>' : '')
+        : '<p class="small muted" style="margin:0">To restore a backup, ask your parent to log in.</p>') +
       '</div>';
+
+    h += '<h2 class="section">👤 Account</h2><div class="card subjsum"><div><b>' + esc(auth.user) + '</b>' +
+      '<div class="small muted">' + (isAdmin() ? 'Parent' : 'Student') + ' · logged in on this phone</div></div>' +
+      '<button type="button" class="btn small ghost" data-action="logout">Log out</button></div>';
     return h;
   }
 
@@ -545,6 +641,7 @@
   }
 
   function onMarkInput(input) {
+    if (!isAdmin()) return;
     var id = input.getAttribute('data-mark');
     var t = TEST[id];
     var err = document.querySelector('[data-err="' + id + '"]');
@@ -601,6 +698,7 @@
   }
 
   function doRestore() {
+    if (!isAdmin()) return;
     var code = (document.getElementById('restorecode') || {}).value || '';
     if (!code.trim()) { ui.restoreMsg = { ok: false, text: 'Paste a backup code first.' }; render(); return; }
     var next = null;
@@ -639,6 +737,7 @@
       return;
     }
     if (el.hasAttribute('data-answers')) {
+      if (!isAdmin()) return;
       var aid = el.getAttribute('data-answers');
       ui.answers[aid] = !ui.answers[aid];
       render();
@@ -654,6 +753,13 @@
     if (action === 'share') doShare();
     else if (action === 'backup') doBackup();
     else if (action === 'restore') doRestore();
+    else if (action === 'logout') doLogout();
+  });
+
+  document.addEventListener('submit', function (e) {
+    if (e.target.id !== 'loginform') return;
+    e.preventDefault();
+    doLogin(e.target);
   });
 
   document.addEventListener('input', function (e) {

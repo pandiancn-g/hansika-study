@@ -231,6 +231,12 @@ button { cursor: pointer; }
 }
 .markrow input:focus { outline: none; border-color: var(--coral); }
 .markrow input.bad { border-color: var(--red); }
+.markrow .markval {
+  min-width: 64px; min-height: 48px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 20px; font-weight: 800;
+  background: #F7F0E8; border-radius: 12px; padding: 0 10px;
+}
 .markrow .outof { font-size: 18px; font-weight: 700; color: var(--muted); }
 .pct {
   margin-left: auto; min-width: 70px; text-align: center;
@@ -316,6 +322,22 @@ textarea {
 }
 
 .noscript { padding: 20px; text-align: center; }
+
+/* ---------- Login ---------- */
+body.locked .tabbar { display: none; }
+body.locked main { padding-bottom: 40px; }
+.login { max-width: 420px; margin: 0 auto; padding-top: 24px; }
+.login-hero { text-align: center; }
+.login-card { margin-top: 16px; padding: 20px 18px; }
+.login-card label { display: block; font-weight: 700; margin: 10px 0 6px; }
+.login-card input {
+  width: 100%; min-height: 50px;
+  border: 2px solid var(--line); border-radius: 12px;
+  padding: 0 12px; font-size: 17px; background: #FFFDF9;
+}
+.login-card input:focus { outline: none; border-color: var(--coral); }
+.login-card .btn { margin-top: 18px; }
+.login-card .err-msg { margin: 12px 0 0; }
 
 @media (min-width: 600px) {
   .tabbar { left: 50%; right: auto; width: 560px; transform: translateX(-50%); border-radius: 18px 18px 0 0; border: 1px solid var(--line); }
