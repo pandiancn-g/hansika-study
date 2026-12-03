@@ -3,7 +3,7 @@
 
   // Cloudflare Worker URL for cloud sync, e.g. 'https://hansika-sync.<account>.workers.dev'.
   // Empty = progress stays on this phone only (no network calls).
-  var SYNC_URL = '';
+  var SYNC_URL = 'https://hansika-sync.pandiancn.workers.dev';
   var SYNC_SALT = 'hansika-sync-v1';
 
   var D = window.STUDY_DATA;
