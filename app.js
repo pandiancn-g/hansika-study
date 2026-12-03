@@ -1,6 +1,11 @@
 (function () {
   'use strict';
 
+  // Cloudflare Worker URL for cloud sync, e.g. 'https://hansika-sync.<account>.workers.dev'.
+  // Empty = progress stays on this phone only (no network calls).
+  var SYNC_URL = '';
+  var SYNC_SALT = 'hansika-sync-v1';
+
   var D = window.STUDY_DATA;
   var KEY = 'hansikaStudy.v1';
   var AUTH_KEY = 'hansikaStudy.auth';
@@ -38,13 +43,21 @@
   var PLAN_START = D.plan[0].date;
   var PLAN_END = D.plan[D.plan.length - 1].date;
 
+  var ISO_RE = /^\d{4}-\d{2}-\d{2}$/;
+  var ITEM_RE = /^(tick|test):[A-Za-z0-9_.-]{1,150}$/;
+  var sync = { state: 'start', at: null, busy: false, again: false, timer: null, lastRun: 0 };
+  var renderPending = false;
+
+  var today = todayISO();
   var S = load();
   var auth = loadAuth();
   var ui = { tab: 'today', subject: sessionGet('subject') || D.subjects[0].name, ask: {}, answers: {}, backupCode: '', restoreMsg: null };
-  var today = todayISO();
 
   // ---------- storage ----------
-  function blank() { return { v: 1, done: {}, marks: {}, updated: null, lastBackup: null }; }
+  // Every editable value is an item: 'tick:<chapterId>' (date string) or 'test:<testId>' (mark).
+  // stamps[key] = ms of the last change (0 = from before sync existed); a removed value keeps its
+  // stamp so the removal also syncs. dirty[key] = changed here and not yet confirmed by the server.
+  function blank() { return { v: 1, done: {}, marks: {}, stamps: {}, dirty: {}, updated: null, lastBackup: null }; }
 
   function normalise(s) {
     if (!s || typeof s !== 'object' || s.v !== 1) return null;
@@ -52,7 +65,7 @@
     if (s.done && typeof s.done === 'object') {
       Object.keys(s.done).forEach(function (id) {
         var v = s.done[id];
-        if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) out.done[id] = v;
+        if (typeof v === 'string' && ISO_RE.test(v)) out.done[id] = v;
         else if (v === true) out.done[id] = today;
       });
     }
@@ -62,10 +75,57 @@
         if (s.marks[id] !== '' && s.marks[id] !== null && isFinite(m) && m >= 0) out.marks[id] = m;
       });
     }
+    var hasStamps = !!s.stamps && typeof s.stamps === 'object';
+    if (hasStamps) {
+      Object.keys(s.stamps).forEach(function (k) {
+        var t = Number(s.stamps[k]);
+        if (ITEM_RE.test(k) && isFinite(t) && t >= 0) out.stamps[k] = Math.floor(t);
+      });
+    }
+    if (s.dirty && typeof s.dirty === 'object') {
+      Object.keys(s.dirty).forEach(function (k) { if (ITEM_RE.test(k)) out.dirty[k] = true; });
+    }
+    if (!hasStamps) itemKeys(out).forEach(function (k) { out.dirty[k] = true; });
     out.updated = typeof s.updated === 'string' ? s.updated : null;
     out.lastBackup = typeof s.lastBackup === 'string' ? s.lastBackup : null;
     return out;
   }
+
+  function itemKeys(state) {
+    var seen = {};
+    Object.keys(state.done).forEach(function (id) { seen['tick:' + id] = true; });
+    Object.keys(state.marks).forEach(function (id) { seen['test:' + id] = true; });
+    Object.keys(state.stamps).forEach(function (k) { seen[k] = true; });
+    return Object.keys(seen).filter(function (k) { return ITEM_RE.test(k); });
+  }
+
+  function getItem(state, key) {
+    var i = key.indexOf(':');
+    var map = key.slice(0, i) === 'tick' ? state.done : state.marks;
+    var v = map[key.slice(i + 1)];
+    return v === undefined ? null : v;
+  }
+
+  function setItem(state, key, value) {
+    var i = key.indexOf(':');
+    var map = key.slice(0, i) === 'tick' ? state.done : state.marks;
+    if (value === null) delete map[key.slice(i + 1)];
+    else map[key.slice(i + 1)] = value;
+  }
+
+  function validItem(key, value) {
+    if (value === null) return true;
+    if (key.indexOf('tick:') === 0) return typeof value === 'string' && ISO_RE.test(value);
+    return typeof value === 'number' && isFinite(value) && value >= 0;
+  }
+
+  // Record a local change to one item (call after changing S.done / S.marks).
+  function touch(key) {
+    S.stamps[key] = Math.max(Date.now(), (S.stamps[key] || 0) + 1);
+    S.dirty[key] = true;
+  }
+
+  function hasDirty() { return Object.keys(S.dirty).length > 0; }
 
   function load() {
     try {
@@ -75,18 +135,148 @@
     return blank();
   }
 
-  function save() {
-    S.updated = new Date().toISOString();
+  function writeLocal() {
     try { localStorage.setItem(KEY, JSON.stringify(S)); }
     catch (e) { toast('Could not save on this phone – storage is full or blocked.'); }
+  }
+
+  function save() {
+    S.updated = new Date().toISOString();
+    writeLocal();
+    if (hasDirty()) schedulePush();
   }
 
   function loadAuth() {
     try {
       var a = JSON.parse(localStorage.getItem(AUTH_KEY));
-      if (a && (a.role === 'student' || a.role === 'admin') && typeof a.user === 'string') return a;
+      if (a && (a.role === 'student' || a.role === 'admin') && typeof a.user === 'string') {
+        if (typeof a.token !== 'string' || !/^[0-9a-f]{64}$/.test(a.token)) delete a.token;
+        return a;
+      }
     } catch (e) { /* fall through */ }
     return null;
+  }
+
+  // ---------- cloud sync (Cloudflare Worker + D1; off when SYNC_URL is empty) ----------
+  function syncOn() { return !!SYNC_URL; }
+  function canSync() { return syncOn() && !!auth && !!auth.token && sync.state !== 'auth'; }
+
+  function syncText() {
+    if (!syncOn() || !auth) return '';
+    if (!auth.token) return 'Log in again once to turn on sync';
+    if (sync.state === 'auth') return 'Please log in again to sync';
+    if (sync.state === 'saving' || (hasDirty() && sync.state !== 'offline')) return 'Saving…';
+    if (sync.state === 'offline') return 'Offline – will sync later';
+    if (sync.state === 'ok' && sync.at) {
+      return 'Synced ✓ ' + new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }).format(sync.at);
+    }
+    return 'Connecting…';
+  }
+
+  function syncLine(cls) {
+    if (!syncOn()) return '';
+    return '<p class="syncline' + (cls ? ' ' + cls : '') + '" data-sync aria-live="polite">' + esc(syncText()) + '</p>';
+  }
+
+  function setSync(state) {
+    sync.state = state;
+    var text = syncText();
+    document.querySelectorAll('[data-sync]').forEach(function (el) { el.textContent = text; });
+  }
+
+  function schedulePush() {
+    if (!canSync()) return;
+    setSync('saving');
+    clearTimeout(sync.timer);
+    sync.timer = setTimeout(runSync, 1500);
+  }
+
+  // Apply server items that are at least as new as ours. Returns true if anything visible changed.
+  function mergeRemote(items) {
+    var changed = false;
+    Object.keys(items || {}).forEach(function (key) {
+      var r = items[key];
+      if (!ITEM_RE.test(key) || !r || typeof r !== 'object') return;
+      var t = Number(r.updatedAt);
+      var value = r.value === undefined ? null : r.value;
+      if (!isFinite(t) || t < 0 || t < (S.stamps[key] || 0) || !validItem(key, value)) return;
+      if (getItem(S, key) !== value) { setItem(S, key, value); changed = true; }
+      S.stamps[key] = t;
+      delete S.dirty[key];
+    });
+    return changed;
+  }
+
+  // Push unsent changes (POST) or just fetch (GET); both responses carry the full server state.
+  function runSync(opts) {
+    if (!canSync()) return;
+    if (sync.busy) { sync.again = true; return; }
+    clearTimeout(sync.timer);
+    sync.timer = null;
+    sync.busy = true;
+    sync.lastRun = Date.now();
+
+    var keys = Object.keys(S.dirty);
+    var sent = {};
+    var body = null;
+    if (keys.length) {
+      var items = {};
+      keys.forEach(function (k) {
+        sent[k] = S.stamps[k] || 0;
+        items[k] = { value: getItem(S, k), updatedAt: sent[k] };
+      });
+      body = JSON.stringify({ items: items });
+      setSync('saving');
+    }
+
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var killer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 15000);
+    var req = {
+      method: body ? 'POST' : 'GET',
+      headers: { 'Authorization': 'Bearer ' + auth.token },
+      cache: 'no-store',
+      signal: ctrl ? ctrl.signal : undefined
+    };
+    if (body) {
+      req.headers['Content-Type'] = 'application/json';
+      req.body = body;
+      if (opts && opts.keepalive && body.length < 60000) req.keepalive = true;
+    }
+
+    fetch(SYNC_URL.replace(/\/+$/, '') + '/items', req)
+      .then(function (res) {
+        if (res.status === 401 || res.status === 403) throw { auth: true };
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        keys.forEach(function (k) { if ((S.stamps[k] || 0) === sent[k]) delete S.dirty[k]; });
+        var changed = mergeRemote(data && data.items);
+        writeLocal();
+        sync.at = new Date();
+        setSync('ok');
+        if (changed) safeRender();
+      }, function (err) {
+        setSync(err && err.auth ? 'auth' : 'offline');
+      })
+      .then(function () {
+        clearTimeout(killer);
+        sync.busy = false;
+        if (sync.again) { sync.again = false; runSync(); }
+        else if (hasDirty() && sync.state === 'ok') schedulePush();
+      });
+  }
+
+  function pullSoon() {
+    if (canSync() && Date.now() - sync.lastRun > 3000) runSync();
+  }
+
+  // Don't redraw under someone typing a mark or a restore code; redraw when they leave the field.
+  function safeRender() {
+    var a = document.activeElement;
+    if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') && app.contains(a)) { renderPending = true; return; }
+    renderPending = false;
+    render();
   }
   function isAdmin() { return !!auth && auth.role === 'admin'; }
 
@@ -295,20 +485,26 @@
         err.hidden = false;
         form.password.value = '';
         form.password.focus();
-        return;
+        return null;
       }
-      auth = { user: match.user, role: match.role };
-      try { localStorage.setItem(AUTH_KEY, JSON.stringify(auth)); } catch (e) { /* stays logged in until reload */ }
-      ui.loginError = null;
-      ui.answers = {};
-      location.hash = '#today';
-      render();
-      window.scrollTo(0, 0);
+      return sha256Hex(user + ':' + pass + ':' + SYNC_SALT).then(function (token) {
+        auth = { user: match.user, role: match.role, token: token };
+        try { localStorage.setItem(AUTH_KEY, JSON.stringify(auth)); } catch (e) { /* stays logged in until reload */ }
+        ui.loginError = null;
+        ui.answers = {};
+        sync.state = 'start';
+        location.hash = '#today';
+        render();
+        window.scrollTo(0, 0);
+        runSync();
+      });
     });
   }
 
-  function doLogout() {
-    if (!window.confirm('Log out on this phone? Ticks and marks stay saved.')) return;
+  function doLogout(skipConfirm) {
+    if (!skipConfirm && !window.confirm('Log out on this phone? Ticks and marks stay saved.')) return;
+    clearTimeout(sync.timer);
+    sync.timer = null;
     auth = null;
     try { localStorage.removeItem(AUTH_KEY); } catch (e) { /* ignore */ }
     ui.answers = {};
@@ -353,7 +549,7 @@
     var plan = PLAN[today];
     var h = '';
 
-    h += '<section class="hero"><h1>' + (isAdmin() ? 'Parent view 👀' : 'Hi Hansika 👋') + '</h1><div class="date">' + esc(fmtLong(today)) + '</div>' +
+    h += '<section class="hero"><h1>' + (isAdmin() ? 'Parent view 👀' : 'Hi Hansika 👋') + '</h1><div class="date">' + esc(fmtLong(today)) + '</div>' + syncLine('onhero') +
       '<div class="pills"><span>🔥 ' + plural(st.streak, 'day') + '</span><span>⭐ ' + plural(st.points, 'point') + '</span>' +
       '<span>🏅 ' + esc(lv.name) + '</span></div>' +
       '<div class="msg">' + esc(message(st)) + '</div></section>';
@@ -418,7 +614,7 @@
 
   function viewChapters() {
     var subj = SUBJ[ui.subject] ? ui.subject : D.subjects[0].name;
-    var h = '<header class="pagehead"><h1>Chapters</h1><p>Tap ✓ when a chapter is done.</p></header>';
+    var h = '<header class="pagehead"><h1>Chapters</h1><p>Tap ✓ when a chapter is done.</p>' + syncLine() + '</header>';
     h += '<div class="chips" role="group" aria-label="Subject">';
     D.subjects.forEach(function (s) {
       var list = D.chapters.filter(function (c) { return c.subject === s.name; });
@@ -486,7 +682,7 @@
   function viewTests() {
     var admin = isAdmin();
     var h = '<header class="pagehead"><h1>Tests</h1><p>' +
-      (admin ? 'Type the mark from the corrected paper.' : 'Marks are entered by your parent.') + '</p></header>';
+      (admin ? 'Type the mark from the corrected paper.' : 'Marks are entered by your parent.') + '</p>' + syncLine() + '</header>';
     h += '<div class="card" id="testsummary">' + testSummaryHTML() + '</div>';
     h += '<p class="tip">Points: 75% or more = +20 ⭐ · 55–74% = +10 ⭐</p>';
     D.tests.forEach(function (t) {
@@ -513,7 +709,7 @@
 
   function viewProgress() {
     var st = stats();
-    var h = '<header class="pagehead"><h1>Progress</h1><p>' + esc(fmtLong(today)) + '</p></header>';
+    var h = '<header class="pagehead"><h1>Progress</h1><p>' + esc(fmtLong(today)) + '</p>' + syncLine() + '</header>';
 
     var overallPct = Math.round(st.doneCount / st.total * 100);
     h += '<div class="card"><div class="subjsum"><div><b>Chapters done</b><div class="small muted">all 9 subjects</div></div>' +
@@ -561,7 +757,9 @@
       '<pre class="sharepreview" id="sharepreview">' + esc(shareText()) + '</pre></div>';
 
     h += '<h2 class="section">💾 Backup</h2><div class="card stack">' +
-      '<p class="small" style="margin:0">Progress is saved only on this phone. Safari can sometimes clear it, so copy a backup code now and then and send it to yourself (for example on WhatsApp).</p>' +
+      (syncOn()
+        ? '<p class="small" style="margin:0">Progress is saved on this phone and synced online, so Hansika and her parent see the same ticks and marks. A backup code is an extra copy you can keep on WhatsApp.</p>'
+        : '<p class="small" style="margin:0">Progress is saved only on this phone. Safari can sometimes clear it, so copy a backup code now and then and send it to yourself (for example on WhatsApp).</p>') +
       '<p class="small muted" style="margin:0">Last backup code: ' + (S.lastBackup ? esc(fmtShort(S.lastBackup)) : 'never') + '</p>' +
       '<button type="button" class="btn block secondary" data-action="backup">📋 Copy backup code</button>' +
       (ui.backupCode ? '<textarea id="backupcode" readonly aria-label="Backup code">' + esc(ui.backupCode) + '</textarea>' : '') +
@@ -576,12 +774,17 @@
     h += '<h2 class="section">👤 Account</h2><div class="card subjsum"><div><b>' + esc(auth.user) + '</b>' +
       '<div class="small muted">' + (isAdmin() ? 'Parent' : 'Student') + ' · logged in on this phone</div></div>' +
       '<button type="button" class="btn small ghost" data-action="logout">Log out</button></div>';
+    if (syncOn() && (!auth.token || sync.state === 'auth')) {
+      h += '<div class="card stack" style="margin-top:12px"><p class="small" style="margin:0">' +
+        'To sync with the other phone, log in again once on this phone. Ticks and marks stay saved.</p>' +
+        '<button type="button" class="btn block" data-action="relogin">🔄 Log in again to sync</button></div>';
+    }
     return h;
   }
 
   // ---------- backup ----------
   function encodeBackup() {
-    var json = JSON.stringify(S);
+    var json = JSON.stringify(S, function (k, v) { return k === 'dirty' ? undefined : v; });
     var bytes = new TextEncoder().encode(json);
     var bin = '';
     bytes.forEach(function (b) { bin += String.fromCharCode(b); });
@@ -626,12 +829,14 @@
     var wasComplete = dayComplete(today);
     if (S.done[id]) {
       delete S.done[id];
+      touch('tick:' + id);
       save();
       render();
       toast('Unticked');
       return;
     }
     S.done[id] = today;
+    touch('tick:' + id);
     save();
     render();
     var again = document.querySelector('[data-tick="' + id + '"]');
@@ -647,6 +852,7 @@
     var err = document.querySelector('[data-err="' + id + '"]');
     var raw = input.value.trim();
     var bad = '';
+    var before = getItem(S, 'test:' + id);
     if (raw === '') {
       delete S.marks[id];
     } else {
@@ -659,6 +865,7 @@
     err.hidden = !bad;
     err.textContent = bad;
     if (bad) return;
+    if (getItem(S, 'test:' + id) !== before) touch('test:' + id);
     save();
     var p = testPct(t);
     var pctEl = document.querySelector('[data-pct="' + id + '"]');
@@ -706,10 +913,15 @@
     if (!next) { ui.restoreMsg = { ok: false, text: 'That code did not work. Check it was copied completely.' }; render(); return; }
     var n = Object.keys(next.done).length;
     var m = Object.keys(next.marks).length;
-    if (!window.confirm('Replace the progress on this phone with the backup (' + plural(n, 'chapter') + ' ticked, ' + plural(m, 'test mark') + ')?')) return;
-    var lastBackup = S.lastBackup;
-    S = next;
-    S.lastBackup = S.lastBackup || lastBackup;
+    var where = syncOn() ? 'on both phones' : 'on this phone';
+    if (!window.confirm('Replace the progress ' + where + ' with the backup (' + plural(n, 'chapter') + ' ticked, ' + plural(m, 'test mark') + ')?')) return;
+    // Replace = every item takes the backup's value (or is cleared) as a new change, so it wins the sync too.
+    var keys = itemKeys(S).concat(itemKeys(next));
+    keys.forEach(function (k) {
+      setItem(S, k, getItem(next, k));
+      touch(k);
+    });
+    S.lastBackup = S.lastBackup || next.lastBackup;
     save();
     ui.restoreMsg = { ok: true, text: 'Restored: ' + plural(n, 'chapter') + ' ticked, ' + plural(m, 'test mark') + '.' };
     ui.backupCode = '';
@@ -754,6 +966,7 @@
     else if (action === 'backup') doBackup();
     else if (action === 'restore') doRestore();
     else if (action === 'logout') doLogout();
+    else if (action === 'relogin') doLogout(true);
   });
 
   document.addEventListener('submit', function (e) {
@@ -781,6 +994,22 @@
     if (document.visibilityState === 'visible' && todayISO() !== today) render();
   });
 
+  if (syncOn()) {
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') pullSoon();
+      else if (hasDirty() && canSync()) runSync({ keepalive: true });
+    });
+    window.addEventListener('focus', pullSoon);
+    window.addEventListener('online', function () { if (canSync()) runSync(); });
+    window.addEventListener('pagehide', function () { if (hasDirty() && canSync()) runSync({ keepalive: true }); });
+    document.addEventListener('focusout', function () {
+      setTimeout(function () { if (renderPending) safeRender(); }, 0);
+    });
+    setInterval(function () {
+      if (document.visibilityState === 'visible') runSync();
+    }, 20000);
+  }
+
   if (navigator.storage && navigator.storage.persist) {
     navigator.storage.persist().catch(function () { /* best effort */ });
   }
@@ -795,4 +1024,5 @@
 
   ui.tab = null;
   route();
+  runSync();
 })();
