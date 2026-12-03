@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F2734B">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Study">
+  <meta name="robots" content="noindex">
+  <title>Hansika's Study Tracker</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon-512.png">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="app" aria-live="polite"></main>
+
+  <nav class="tabbar" aria-label="Screens">
+    <a href="#today" data-tab="today"><span class="ti" aria-hidden="true">🏠</span><span>Today</span></a>
+    <a href="#chapters" data-tab="chapters"><span class="ti" aria-hidden="true">📚</span><span>Chapters</span></a>
+    <a href="#tests" data-tab="tests"><span class="ti" aria-hidden="true">📝</span><span>Tests</span></a>
+    <a href="#progress" data-tab="progress"><span class="ti" aria-hidden="true">📈</span><span>Progress</span></a>
+  </nav>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <noscript><p class="noscript">Please turn on JavaScript to use this tracker.</p></noscript>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
