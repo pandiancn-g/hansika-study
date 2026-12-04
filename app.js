@@ -24,6 +24,61 @@
     'English': '#3A8DDE', 'French': '#E0518A', 'AI': '#E39400',
     'Arabic': '#6B8E23', 'MSCS': '#B5651D', 'MST': '#4F6D7A'
   };
+  // Study tips (trusted HTML written here, shown on the Tips screen). 'how' = one line in each chapter's panel.
+  var SUBJECT_TIPS = [
+    { subject: 'Mathematics', how: 'Do every NCERT example and exercise, then past board questions. Write every step – steps get marks.', tips: [
+      'Do all NCERT examples and exercises first, then previous board questions (PYQs).',
+      'Solve 10 questions every day – even on days with no Maths.',
+      'Write every step – you get marks for steps, even if the answer is wrong.',
+      'Keep a one-page formula sheet and read it every morning.'] },
+    { subject: 'Science', how: 'Read NCERT line by line. Practise labelled diagrams, balance equations and write units in numericals.', tips: [
+      'Read NCERT line by line – most questions come from it.',
+      'Practise labelled diagrams: eye, heart, nephron, digestive system, flower and ray diagrams.',
+      'Always balance chemical equations.',
+      'Write the units in every numerical answer.'] },
+    { subject: 'Social Science', how: 'Write answers in points with keywords (5 marks = intro line + 4–5 points + conclusion). Do the map work.', tips: [
+      'Practise map work every week.',
+      'Write answers in points, with keywords.',
+      '5-mark answer = intro line + 4–5 points + a conclusion.'] },
+    { subject: 'English', how: 'Learn the exact formats and word limits. For literature, note the theme, characters and message.', tips: [
+      'Learn the formats exactly – letter, analytical paragraph.',
+      'Do a little grammar every day.',
+      'Literature: know the theme, characters and message of each chapter.',
+      'Keep to the word limits.'] },
+    { subject: 'French', how: 'Practise verb conjugations daily (always 5 marks) and make a vocab list for this lesson.', tips: [
+      'Practise verb conjugations every day – they are 5 marks every time.',
+      'Learn the letter and message formats.',
+      'Keep a vocab list for each lesson.'] },
+    { subject: 'AI', how: 'Part A (Employability Skills) is easy marks – learn it well. Keep the practical file complete (50 of 100 marks).', tips: [
+      'Part A (Employability Skills) is easy marks – don\'t skip it.',
+      'The practical file is 50 of the 100 marks – keep it complete and neat.'] }
+  ];
+  var HOW_TO = {};
+  SUBJECT_TIPS.forEach(function (s) { HOW_TO[s.subject] = s.how; });
+  var TIP_GROUPS = [
+    { id: 'method', title: '⏱️ The 1-hour method for every chapter', ordered: true, items: [
+      '<b>5 min</b> – Look at the chapter\'s Topics &amp; key points in this app.',
+      '<b>25–30 min</b> – Study from NCERT. Underline definitions, formulas and keywords.',
+      '<b>10 min</b> – Close the book. Write the key points, formulas and one diagram from memory. Restudy what you couldn\'t remember.',
+      '<b>10 min</b> – Do 3–5 previous board questions.',
+      'Tick ✓ in the app. 🎉'] },
+    { id: 'subjects' },
+    { id: 'exam', title: '✍️ Writing the exam', items: [
+      'Use the 15-minute reading time to plan: which questions, in which order.',
+      'Attempt every question – even part of an answer gets step marks.',
+      'Practise with the CBSE sample paper and its marking scheme (<a href="https://cbseacademic.nic.in" target="_blank" rel="noopener">cbseacademic.nic.in</a>) to learn the keywords examiners look for.',
+      'Neat presentation: underline keywords, leave a line between answers, draw diagrams in pencil with labels.'] },
+    { id: 'habits', title: '🌱 Daily habits', items: [
+      'Study 40 min, then a 10 min break. Phone in another room – except this app.',
+      'Every morning, a 5-minute recap of yesterday.',
+      'Keep a mistakes notebook and reread it every Sunday.',
+      'Sleep 8 hours – your memory gets stronger while you sleep.',
+      'From January: a full timed sample paper every weekend, then restudy only the marks you lost.'] },
+    { id: 'papa', admin: true, title: '👨‍👧 For Papa', items: [
+      'Check the app each evening and praise the ticks.',
+      'Do a 2-minute quiz on one ticked chapter (Chapters → ❓ Ask me → Show answers).',
+      'Stay calm on bad days – being steady every day matters more than any one day.'] }
+  ];
   var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   var DAYS_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -56,7 +111,7 @@
   var today = todayISO();
   var S = load();
   var auth = loadAuth();
-  var ui = { tab: 'today', subject: sessionGet('subject') || BOARD_SUBJECTS[0].name, ask: {}, answers: {}, kp: {}, optOpen: sessionGet('optOpen') === '1', backupCode: '', restoreMsg: null };
+  var ui = { tab: 'today', subject: sessionGet('subject') || BOARD_SUBJECTS[0].name, ask: {}, answers: {}, kp: {}, optOpen: sessionGet('optOpen') === '1', backupCode: '', restoreMsg: null, tipsOpen: { method: true } };
   var hist = { items: null, at: 0, loading: false, error: false };
 
   // ---------- storage ----------
@@ -506,7 +561,8 @@
       if (a.getAttribute('data-tab') === tab) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
     });
-    var html = tab === 'chapters' ? viewChapters() : tab === 'tests' ? viewTests() : tab === 'progress' ? viewProgress() : viewToday();
+    var html = tab === 'chapters' ? viewChapters() : tab === 'tests' ? viewTests() : tab === 'progress' ? viewProgress() :
+      tab === 'tips' ? viewTips() : viewToday();
     app.innerHTML = html;
   }
 
@@ -597,7 +653,8 @@
     }).join('');
     return '<div class="kp-list" data-kplist="' + c.id + '"' + (ui.kp[c.id] ? '' : ' hidden') + '>' +
       (topics ? '<div class="kp-sec">📖 Topics</div><ul class="topic-chips">' + topics + '</ul>' : '') +
-      '<div class="kp-sec">📌 Key points</div><ul class="kp-points">' + points + '</ul></div>';
+      '<div class="kp-sec">📌 Key points</div><ul class="kp-points">' + points + '</ul>' +
+      (HOW_TO[c.subject] ? '<div class="kp-sec">💡 How to study</div><p class="kp-tip">' + esc(HOW_TO[c.subject]) + '</p>' : '') + '</div>';
   }
 
   function toggleKeyPoints(id) {
@@ -807,6 +864,30 @@
         '<span class="pct ' + pctClass(p) + '" data-pct="' + t.id + '">' + (p === null ? '–' : p + '%') + '</span></div>' +
         '<div class="markerr" data-err="' + t.id + '" hidden></div>' +
         '<div class="markby small muted" data-markby="' + t.id + '">' + esc(markByText(t.id)) + '</div></div>';
+    });
+    return h;
+  }
+
+  function tipGroup(id, title, body) {
+    return '<details class="card tipgroup" data-tips="' + id + '"' + (ui.tipsOpen[id] ? ' open' : '') + '>' +
+      '<summary><b>' + esc(title) + '</b><span class="kp-arrow" aria-hidden="true">▾</span></summary><div class="tipbody">' + body + '</div></details>';
+  }
+
+  function viewTips() {
+    var h = '<header class="pagehead"><h1>💡 Tips</h1><p>Simple ways to study smarter. Tap a group to open it.</p></header>';
+    TIP_GROUPS.forEach(function (g) {
+      if (g.admin && !isAdmin()) return;
+      if (g.id === 'subjects') {
+        var body = SUBJECT_TIPS.map(function (s) {
+          return '<h3 class="tipsubj" style="--c:' + color(s.subject) + '">' + esc(s.subject) + '</h3><ul class="kp-points" style="--c:' + color(s.subject) + '">' +
+            s.tips.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
+        }).join('');
+        h += tipGroup('subjects', '📚 Subject tips', body);
+        return;
+      }
+      var tag = g.ordered ? 'ol' : 'ul';
+      h += tipGroup(g.id, g.title, '<' + tag + ' class="' + (g.ordered ? 'tipsteps' : 'kp-points') + '">' +
+        g.items.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</' + tag + '>');
     });
     return h;
   }
@@ -1141,6 +1222,12 @@
     }
   });
 
+  // <details> 'toggle' doesn't bubble, so listen in the capture phase; keeps groups open across re-renders.
+  document.addEventListener('toggle', function (e) {
+    var id = e.target.getAttribute && e.target.getAttribute('data-tips');
+    if (id) ui.tipsOpen[id] = e.target.open;
+  }, true);
+
   document.addEventListener('submit', function (e) {
     if (e.target.id !== 'loginform') return;
     e.preventDefault();
@@ -1153,7 +1240,7 @@
 
   function route() {
     var tab = (location.hash || '#today').slice(1);
-    if (['today', 'chapters', 'tests', 'progress'].indexOf(tab) === -1) tab = 'today';
+    if (['today', 'chapters', 'tests', 'progress', 'tips'].indexOf(tab) === -1) tab = 'today';
     if (tab !== ui.tab) { ui.restoreMsg = null; ui.backupCode = ''; }
     var changed = tab !== ui.tab;
     ui.tab = tab;

@@ -253,6 +253,23 @@ button { cursor: pointer; }
   width: 7px; height: 7px; border-radius: 50%; background: var(--c, var(--coral));
 }
 .kp-points li.star { font-weight: 700; }
+.kp-tip { margin: 0; font-weight: 600; }
+
+.tipgroup { margin-top: 12px; padding: 0; }
+.tipgroup summary {
+  list-style: none; cursor: pointer;
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  padding: 16px; min-height: 56px; font-size: 17px;
+}
+.tipgroup summary::-webkit-details-marker { display: none; }
+.tipgroup[open] summary .kp-arrow { transform: rotate(180deg); }
+.tipbody { padding: 0 16px 14px; line-height: 1.45; }
+.tipbody > ul, .tipbody > ol { margin: 0; }
+.tipsteps { padding-left: 22px; }
+.tipsteps li { margin: 8px 0; }
+.tipsubj { font-size: 15px; font-weight: 800; color: var(--c, var(--coral)); margin: 12px 0 2px; }
+.tipsubj:first-child { margin-top: 0; }
+.tipgroup a { color: var(--coral); font-weight: 700; }
 .kp-points li.star::before { content: '\2B50'; width: auto; height: auto; background: none; left: 0; top: 0; font-size: 13px; }
 
 .ask {
@@ -349,7 +366,7 @@ textarea {
 /* ---------- Tab bar ---------- */
 .tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
-  display: grid; grid-template-columns: repeat(4, 1fr);
+  display: grid; grid-template-columns: repeat(5, 1fr);
   height: calc(var(--tabbar-h) + var(--safe-b));
   padding-bottom: var(--safe-b);
   background: rgba(255, 255, 255, 0.96);
