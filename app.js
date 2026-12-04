@@ -529,21 +529,27 @@
       (done ? 'Done – tap to undo: ' : 'Mark done: ') + esc(c.name) + '">✓</button>';
   }
 
-  // Tapping the chapter text (not the tick) opens its key points. Shown/hidden in place, no re-render.
+  // Tapping the chapter text (not the tick) opens its topics and key points. Shown/hidden in place, no re-render.
   function kpAttrs(c) {
     return ' data-kp="' + c.id + '" role="button" tabindex="0" aria-expanded="' + !!ui.kp[c.id] + '"';
   }
 
   function kpHint() {
-    return '<div class="kp-hint">📌 Key points <span class="kp-arrow" aria-hidden="true">▾</span></div>';
+    return '<div class="kp-hint">📖 Topics &amp; key points <span class="kp-arrow" aria-hidden="true">▾</span></div>';
   }
 
   function kpList(c) {
-    var items = (c.points || []).map(function (p) {
+    var topics = (c.topics || []).map(function (t) {
+      var m = /^(.*) \(not for board\)$/.exec(t);
+      return m ? '<li class="not-board">' + esc(m[1]) + ' <small>(not for board)</small></li>' : '<li>' + esc(t) + '</li>';
+    }).join('');
+    var points = (c.points || []).map(function (p) {
       var star = p.indexOf('⭐') === 0;
       return '<li' + (star ? ' class="star"' : '') + '>' + esc(star ? p.replace(/^⭐\s*/, '') : p) + '</li>';
     }).join('');
-    return '<ul class="kp-list" data-kplist="' + c.id + '"' + (ui.kp[c.id] ? '' : ' hidden') + '>' + items + '</ul>';
+    return '<div class="kp-list" data-kplist="' + c.id + '"' + (ui.kp[c.id] ? '' : ' hidden') + '>' +
+      (topics ? '<div class="kp-sec">📖 Topics</div><ul class="topic-chips">' + topics + '</ul>' : '') +
+      '<div class="kp-sec">📌 Key points</div><ul class="kp-points">' + points + '</ul></div>';
   }
 
   function toggleKeyPoints(id) {
@@ -644,7 +650,7 @@
 
   function viewChapters() {
     var subj = SUBJ[ui.subject] && SUBJ[ui.subject].board ? ui.subject : BOARD_SUBJECTS[0].name;
-    var h = '<header class="pagehead"><h1>Chapters</h1><p>Tap a chapter for its key points. Tap ✓ when it is done.</p>' + syncLine() + '</header>';
+    var h = '<header class="pagehead"><h1>Chapters</h1><p>Tap a chapter for its topics and key points. Tap ✓ when it is done.</p>' + syncLine() + '</header>';
     h += '<div class="chips" role="group" aria-label="Subject">';
     BOARD_SUBJECTS.forEach(function (s) {
       var list = BOARD_CH.filter(function (c) { return c.subject === s.name; });

@@ -6,8 +6,8 @@ Usage (from anywhere):
 Reads the workbook only (never writes to it) and regenerates data.js next to
 this script. Chapter ids are a short hash of subject + chapter name, so ticks
 saved on the phone survive a rebuild as long as the chapter name is unchanged.
-Key points for each chapter come from key_points.py; chapters missing from the
-workbook are added from EXTRA_CHAPTERS below.
+Key points for each chapter come from key_points.py and topics from topics.py;
+chapters missing from the workbook are added from EXTRA_CHAPTERS below.
 """
 
 import datetime as dt
@@ -20,6 +20,7 @@ from pathlib import Path
 import openpyxl
 
 from key_points import KEY_POINTS
+from topics import TOPICS
 
 HERE = Path(__file__).resolve().parent
 DEFAULT_XLSX = HERE.parent / "Hansika-Chapter-Tracker-December-v10.xlsx"
@@ -218,6 +219,19 @@ def add_key_points(chapters):
     assert not unused, f"key points for unknown chapters: {sorted(unused)}"
 
 
+def add_topics(chapters):
+    unused = {(s, n) for s, by_name in TOPICS.items() for n in by_name}
+    for ch in chapters:
+        key = (ch["subject"], ch["name"])
+        topics = TOPICS.get(ch["subject"], {}).get(ch["name"])
+        assert topics and 3 <= len(topics) <= 8, f"need 3-8 topics: {key}"
+        assert all(isinstance(t, str) and t.strip() for t in topics), key
+        assert len(set(topics)) == len(topics), f"duplicate topic: {key}"
+        ch["topics"] = topics
+        unused.discard(key)
+    assert not unused, f"topics for unknown chapters: {sorted(unused)}"
+
+
 def mark_optional(chapters):
     board = {name for name, _short, is_board, _out in SUBJECTS if is_board}
     found = set()
@@ -319,6 +333,7 @@ def main():
     chapters = read_chapters(wb["Chapters"])
     add_extra_chapters(chapters)
     add_key_points(chapters)
+    add_topics(chapters)
     mark_optional(chapters)
     tests = read_tests(wb["Test marks"])
     plan, plan_note = read_plan(wb["Daily plan"], chapters, tests)
