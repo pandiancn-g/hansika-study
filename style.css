@@ -117,6 +117,17 @@ button { cursor: pointer; }
 .chap.is-done { background: #F3FBF5; }
 .chap.is-done .name { color: #4B7D5C; }
 .doneby { font-size: 13px; font-weight: 700; color: #2E7D4A; margin-top: 3px; }
+.timing { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.startby { font-size: 13px; font-weight: 700; color: #2457A6; margin-top: 3px; }
+.chap.is-started, .chapter-item.is-started { background: #F1F6FF; }
+.badge.started { background: #DCEBFF; color: #2457A6; }
+.chap > .row-actions { flex-basis: 100%; margin-top: 0; }
+.startbtn {
+  min-height: 40px; padding: 0 14px;
+  border-radius: 99px; border: 2px solid #BCD4F5;
+  background: #F1F6FF; color: #2457A6; font-weight: 700; font-size: 15px;
+}
+.startbtn[aria-pressed="true"] { background: #fff; color: var(--muted); border-color: var(--line); }
 
 .tag {
   display: inline-block;

@@ -104,7 +104,7 @@
   var PLAN_END = D.plan[D.plan.length - 1].date;
 
   var ISO_RE = /^\d{4}-\d{2}-\d{2}$/;
-  var ITEM_RE = /^(tick|test):[A-Za-z0-9_.-]{1,150}$/;
+  var ITEM_RE = /^(tick|test|start):[A-Za-z0-9_.-]{1,150}$/;
   var sync = { state: 'start', at: null, busy: false, again: false, timer: null, lastRun: 0 };
   var renderPending = false;
 
@@ -115,11 +115,12 @@
   var hist = { items: null, at: 0, loading: false, error: false };
 
   // ---------- storage ----------
-  // Every editable value is an item: 'tick:<chapterId>' (date string) or 'test:<testId>' (mark).
+  // Every editable value is an item: 'tick:<chapterId>' (date string), 'test:<testId>' (mark) or
+  // 'start:<chapterId>' (ms when studying began; kept when the chapter is ticked).
   // stamps[key] = ms of the last change (0 = from before sync existed); a removed value keeps its
   // stamp so the removal also syncs. dirty[key] = changed here and not yet confirmed by the server.
   // by[key] = role ('student' / 'admin') that made the last change, as recorded by the server.
-  function blank() { return { v: 1, done: {}, marks: {}, stamps: {}, dirty: {}, by: {}, updated: null, lastBackup: null }; }
+  function blank() { return { v: 1, done: {}, marks: {}, started: {}, stamps: {}, dirty: {}, by: {}, updated: null, lastBackup: null }; }
   function validRole(r) { return r === 'student' || r === 'admin'; }
 
   function normalise(s) {
@@ -136,6 +137,11 @@
       Object.keys(s.marks).forEach(function (id) {
         var m = Number(s.marks[id]);
         if (s.marks[id] !== '' && s.marks[id] !== null && isFinite(m) && m >= 0) out.marks[id] = m;
+      });
+    }
+    if (s.started && typeof s.started === 'object') {
+      Object.keys(s.started).forEach(function (id) {
+        if (validItem('start:' + id, s.started[id])) out.started[id] = s.started[id];
       });
     }
     var hasStamps = !!s.stamps && typeof s.stamps === 'object';
@@ -161,27 +167,32 @@
     var seen = {};
     Object.keys(state.done).forEach(function (id) { seen['tick:' + id] = true; });
     Object.keys(state.marks).forEach(function (id) { seen['test:' + id] = true; });
+    Object.keys(state.started).forEach(function (id) { seen['start:' + id] = true; });
     Object.keys(state.stamps).forEach(function (k) { seen[k] = true; });
     return Object.keys(seen).filter(function (k) { return ITEM_RE.test(k); });
   }
 
+  function itemMap(state, key) {
+    var kind = key.slice(0, key.indexOf(':'));
+    return kind === 'tick' ? state.done : kind === 'start' ? state.started : state.marks;
+  }
+
   function getItem(state, key) {
-    var i = key.indexOf(':');
-    var map = key.slice(0, i) === 'tick' ? state.done : state.marks;
-    var v = map[key.slice(i + 1)];
+    var v = itemMap(state, key)[key.slice(key.indexOf(':') + 1)];
     return v === undefined ? null : v;
   }
 
   function setItem(state, key, value) {
-    var i = key.indexOf(':');
-    var map = key.slice(0, i) === 'tick' ? state.done : state.marks;
-    if (value === null) delete map[key.slice(i + 1)];
-    else map[key.slice(i + 1)] = value;
+    var map = itemMap(state, key);
+    var id = key.slice(key.indexOf(':') + 1);
+    if (value === null) delete map[id];
+    else map[id] = value;
   }
 
   function validItem(key, value) {
     if (value === null) return true;
     if (key.indexOf('tick:') === 0) return typeof value === 'string' && ISO_RE.test(value);
+    if (key.indexOf('start:') === 0) return typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
     return typeof value === 'number' && isFinite(value) && value >= 0;
   }
 
@@ -428,6 +439,33 @@
     var t = S.stamps[key];
     return '✓ ' + (who ? who + ' · ' : '') + (t ? fmtStamp(t) : 'done ' + fmtShort(S.done[id]));
   }
+  function isStarted(id) { return !!S.started[id]; }
+  var timeFmt = new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' });
+  var isoFmt = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
+  // Time only for today ('3:30 PM'), otherwise with the date ('3 Dec 3:30 PM').
+  function fmtWhen(ms) { return isoFmt.format(new Date(ms)) === today ? timeFmt.format(new Date(ms)) : fmtStamp(ms); }
+  function fmtDuration(ms) {
+    var m = Math.max(1, Math.round(ms / 60000));
+    if (m < 60) return m + ' min';
+    if (m < 1440) return Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : '');
+    return plural(Math.round(m / 1440), 'day');
+  }
+  // e.g. '📖 Started · Hansika · 3:30 PM'
+  function startText(id) {
+    var who = whoName(S.by['start:' + id]);
+    return '📖 Started · ' + (who ? who + ' · ' : '') + fmtWhen(S.started[id]);
+  }
+  // For a done chapter that was started: '⏱️ Started 3:30 PM · Done 4:25 PM · 55 min'.
+  function timingText(id) {
+    var s = S.started[id];
+    var d = S.stamps['tick:' + id];
+    if (!s || !isDone(id)) return '';
+    return '⏱️ Started ' + fmtWhen(s) + (d && d > s ? ' · Done ' + fmtWhen(d) + ' · ' + fmtDuration(d - s) : '');
+  }
+  function studyingNow() {
+    return D.chapters.filter(function (c) { return isStarted(c.id) && !isDone(c.id); })
+      .sort(function (a, b) { return S.started[b.id] - S.started[a.id]; });
+  }
   function fmtMarks(n) { return Number.isInteger(n) ? String(n) : n.toFixed(1).replace(/\.0$/, ''); }
 
   function testPct(t) {
@@ -542,6 +580,10 @@
         ' (' + testPct(t) + '%) on ' + fmtShort(t.date));
     } else {
       lines.push('📝 Last test: no marks yet');
+    }
+    var studying = studyingNow();
+    if (studying.length) {
+      lines.push('📖 Studying now: ' + studying.map(function (c) { return short(c.subject) + ' ' + c.name; }).join(', '));
     }
     return lines.join('\n');
   }
@@ -663,15 +705,42 @@
     document.querySelectorAll('[data-kplist="' + id + '"]').forEach(function (el) { el.hidden = !ui.kp[id]; });
   }
 
+  function stateClass(c) { return isDone(c.id) ? ' is-done' : isStarted(c.id) ? ' is-started' : ''; }
+  function startedBadge(c) { return !isDone(c.id) && isStarted(c.id) ? '<span class="badge started">📖 Started</span>' : ''; }
+
+  function statusLines(c) {
+    if (isDone(c.id)) {
+      var tm = timingText(c.id);
+      return '<div class="doneby">' + esc(doneText(c.id)) + '</div>' + (tm ? '<div class="timing">' + esc(tm) + '</div>' : '');
+    }
+    return isStarted(c.id) ? '<div class="startby">' + esc(startText(c.id)) + '</div>' : '';
+  }
+
+  function startButton(c) {
+    if (isDone(c.id)) return '';
+    var on = isStarted(c.id);
+    return '<button type="button" class="startbtn" data-start="' + c.id + '" aria-pressed="' + on + '" aria-label="' +
+      (on ? 'Stop studying: ' : 'Start studying: ') + esc(c.name) + '">' + (on ? '⏹ Stop' : '▶ Start') + '</button>';
+  }
+
   function chapterCard(c, extra) {
-    var done = isDone(c.id);
     var meta = [esc(c.marks)];
     if (extra) meta.push(extra);
-    return '<div class="card chap big' + (done ? ' is-done' : '') + '" style="--c:' + color(c.subject) + '">' +
-      '<div class="body"' + kpAttrs(c) + '><span class="tag">' + esc(short(c.subject)) + '</span>' +
+    var sb = startButton(c);
+    return '<div class="card chap big' + stateClass(c) + '" style="--c:' + color(c.subject) + '">' +
+      '<div class="body"' + kpAttrs(c) + '><span class="tag">' + esc(short(c.subject)) + '</span>' + startedBadge(c) +
       '<div class="name">' + esc(c.name) + '</div>' +
       '<div class="meta">' + meta.join(' · ') + '</div>' +
-      (done ? '<div class="doneby">' + esc(doneText(c.id)) + '</div>' : '') + kpHint() + '</div>' + tickButton(c) + kpList(c) + '</div>';
+      statusLines(c) + kpHint() + '</div>' + tickButton(c) +
+      (sb ? '<div class="row-actions">' + sb + '</div>' : '') + kpList(c) + '</div>';
+  }
+
+  function studyingList(list) {
+    return '<div class="card"><ul class="history">' + list.map(function (c) {
+      return '<li><span class="tag" style="--c:' + color(c.subject) + '">' + esc(short(c.subject)) + '</span>' +
+        (c.optional ? '<span class="badge">optional</span>' : '') + '<br><b>' + esc(c.name) + '</b>' +
+        '<div class="startby">' + esc(startText(c.id)) + '</div></li>';
+    }).join('') + '</ul></div>';
   }
 
   function paperCard(t) {
@@ -694,6 +763,9 @@
       '<div class="pills"><span>🔥 ' + plural(st.streak, 'day') + '</span><span>⭐ ' + plural(st.points, 'point') + '</span>' +
       '<span>🏅 ' + esc(lv.name) + '</span></div>' +
       '<div class="msg">' + esc(message(st)) + '</div></section>';
+
+    var studying = studyingNow();
+    if (studying.length) h += '<h2 class="section">📖 Studying now <small>started, not finished</small></h2>' + studyingList(studying);
 
     h += todayList(st, plan);
 
@@ -755,7 +827,7 @@
 
   function viewChapters() {
     var subj = SUBJ[ui.subject] && SUBJ[ui.subject].board ? ui.subject : BOARD_SUBJECTS[0].name;
-    var h = '<header class="pagehead"><h1>Chapters</h1><p>Tap a chapter for its topics and key points. Tap ✓ when it is done.</p>' + syncLine() + '</header>';
+    var h = '<header class="pagehead"><h1>Chapters</h1><p>Tap a chapter for its topics and key points. Tap ▶ Start when you begin it and ✓ when it is done.</p>' + syncLine() + '</header>';
     h += '<div class="chips" role="group" aria-label="Subject">';
     BOARD_SUBJECTS.forEach(function (s) {
       var list = BOARD_CH.filter(function (c) { return c.subject === s.name; });
@@ -778,17 +850,16 @@
   }
 
   function chapterItem(c) {
-    var isD = isDone(c.id);
     var open = !!ui.ask[c.id];
-    return '<div class="card chapter-item' + (isD ? ' is-done' : '') + '" style="--c:' + color(c.subject) + '">' +
+    return '<div class="card chapter-item' + stateClass(c) + '" style="--c:' + color(c.subject) + '">' +
       '<div class="top"><div class="body"' + kpAttrs(c) + '>' +
-      '<span class="tag">' + esc(short(c.subject)) + '</span>' + (c.optional ? '<span class="badge">optional</span>' : '') +
+      '<span class="tag">' + esc(short(c.subject)) + '</span>' + (c.optional ? '<span class="badge">optional</span>' : '') + startedBadge(c) +
       '<div class="name" style="font-weight:700;font-size:18px">' + esc(c.name) + '</div>' +
       '<div class="small muted">' + (c.optional ? esc(c.optional) : 'Board marks (about): ' + esc(c.marks)) + '</div>' +
       '<div class="small muted">📅 Study on ' + esc(c.studyOn) + '</div>' +
-      (isD ? '<div class="doneby">' + esc(doneText(c.id)) + '</div>' : '') +
+      statusLines(c) +
       kpHint() + '</div>' + tickButton(c) + '</div>' + kpList(c) +
-      '<div class="row-actions"><button type="button" class="askbtn" data-ask="' + c.id + '" aria-expanded="' + open + '">' +
+      '<div class="row-actions">' + startButton(c) + '<button type="button" class="askbtn" data-ask="' + c.id + '" aria-expanded="' + open + '">' +
       (open ? 'Hide questions' : '❓ Ask me') + '</button></div>' +
       (open ? askBox(c) : '') + '</div>';
   }
@@ -907,6 +978,8 @@
     if (kind === 'tick' && CH[id]) {
       var c = CH[id];
       what = (e.value === null ? '↩️ Unticked ' : '✓ Ticked ') + short(c.subject) + ' – ' + c.name;
+    } else if (kind === 'start' && CH[id]) {
+      what = (e.value === null ? '⏹ Stopped ' : '📖 Started ') + short(CH[id].subject) + ' – ' + CH[id].name;
     } else if (kind === 'test' && TEST[id]) {
       var t = TEST[id];
       var paper = short(t.subject) + ' paper ' + fmtShort(t.date);
@@ -949,6 +1022,10 @@
       '<div class="ok"><b>' + st.plannedDone + '</b><span>of those done</span></div>' +
       '<div class="' + (st.behind ? 'behind' : 'ok') + '"><b>' + st.behind + '</b><span>behind by</span></div></div>' +
       '<p class="note">' + (st.behind ? 'Behind by = chapters due on or before today that are not ticked yet.' : 'Not behind at all – well done! 🌟') + '</p></div>';
+
+    var studying = studyingNow();
+    h += '<h2 class="section">📖 Started, not finished</h2>' + (studying.length ? studyingList(studying)
+      : '<div class="card empty">Nothing in progress. Tap ▶ Start on a chapter when you begin it.</div>');
 
     h += '<h2 class="section">📊 By subject</h2><div class="card bars">';
     BOARD_SUBJECTS.forEach(function (s) {
@@ -1081,6 +1158,24 @@
     else toast(['+10 ⭐ Nice work!', '+10 ⭐ Well done!', '+10 ⭐ Keep going!', '+10 ⭐ Super!'][Math.floor(Math.random() * 4)]);
   }
 
+  // Starting is optional and doesn't change points; ticking keeps the start time for the duration.
+  function toggleStart(id) {
+    if (!CH[id] || isDone(id)) return;
+    if (S.started[id]) {
+      delete S.started[id];
+      touch('start:' + id);
+      save();
+      render();
+      toast('Stopped');
+      return;
+    }
+    S.started[id] = Date.now();
+    touch('start:' + id);
+    save();
+    render();
+    toast(['📖 Started – you can do it! 💪', '📖 Started – focus mode on! 🎧', '📖 Started – good luck! 🍀'][Math.floor(Math.random() * 3)]);
+  }
+
   function onMarkInput(input) {
     if (!isAdmin()) return;
     var id = input.getAttribute('data-mark');
@@ -1177,9 +1272,10 @@
 
   // ---------- events ----------
   document.addEventListener('click', function (e) {
-    var el = e.target.closest('[data-tick],[data-kp],[data-ask],[data-answers],[data-subj],[data-action]');
+    var el = e.target.closest('[data-tick],[data-start],[data-kp],[data-ask],[data-answers],[data-subj],[data-action]');
     if (!el) return;
     if (el.hasAttribute('data-tick')) { toggleTick(el.getAttribute('data-tick')); return; }
+    if (el.hasAttribute('data-start')) { toggleStart(el.getAttribute('data-start')); return; }
     if (el.hasAttribute('data-kp')) { toggleKeyPoints(el.getAttribute('data-kp')); return; }
     if (el.hasAttribute('data-ask')) {
       var id = el.getAttribute('data-ask');
