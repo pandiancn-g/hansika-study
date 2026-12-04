@@ -57,12 +57,15 @@
   var S = load();
   var auth = loadAuth();
   var ui = { tab: 'today', subject: sessionGet('subject') || BOARD_SUBJECTS[0].name, ask: {}, answers: {}, kp: {}, optOpen: sessionGet('optOpen') === '1', backupCode: '', restoreMsg: null };
+  var hist = { items: null, at: 0, loading: false, error: false };
 
   // ---------- storage ----------
   // Every editable value is an item: 'tick:<chapterId>' (date string) or 'test:<testId>' (mark).
   // stamps[key] = ms of the last change (0 = from before sync existed); a removed value keeps its
   // stamp so the removal also syncs. dirty[key] = changed here and not yet confirmed by the server.
-  function blank() { return { v: 1, done: {}, marks: {}, stamps: {}, dirty: {}, updated: null, lastBackup: null }; }
+  // by[key] = role ('student' / 'admin') that made the last change, as recorded by the server.
+  function blank() { return { v: 1, done: {}, marks: {}, stamps: {}, dirty: {}, by: {}, updated: null, lastBackup: null }; }
+  function validRole(r) { return r === 'student' || r === 'admin'; }
 
   function normalise(s) {
     if (!s || typeof s !== 'object' || s.v !== 1) return null;
@@ -89,6 +92,9 @@
     }
     if (s.dirty && typeof s.dirty === 'object') {
       Object.keys(s.dirty).forEach(function (k) { if (ITEM_RE.test(k)) out.dirty[k] = true; });
+    }
+    if (s.by && typeof s.by === 'object') {
+      Object.keys(s.by).forEach(function (k) { if (ITEM_RE.test(k) && validRole(s.by[k])) out.by[k] = s.by[k]; });
     }
     if (!hasStamps) itemKeys(out).forEach(function (k) { out.dirty[k] = true; });
     out.updated = typeof s.updated === 'string' ? s.updated : null;
@@ -128,6 +134,7 @@
   function touch(key) {
     S.stamps[key] = Math.max(Date.now(), (S.stamps[key] || 0) + 1);
     S.dirty[key] = true;
+    if (auth) S.by[key] = auth.role;
   }
 
   function hasDirty() { return Object.keys(S.dirty).length > 0; }
@@ -206,6 +213,8 @@
       var value = r.value === undefined ? null : r.value;
       if (!isFinite(t) || t < 0 || t < (S.stamps[key] || 0) || !validItem(key, value)) return;
       if (getItem(S, key) !== value) { setItem(S, key, value); changed = true; }
+      if (validRole(r.by) && S.by[key] !== r.by) { S.by[key] = r.by; changed = true; }
+      if (S.stamps[key] !== t) changed = true;
       S.stamps[key] = t;
       delete S.dirty[key];
     });
@@ -261,6 +270,7 @@
         sync.at = new Date();
         setSync('ok');
         if (changed) safeRender();
+        if (ui.tab === 'progress' && (changed || keys.length)) loadHistory(true);
       }, function (err) {
         setSync(err && err.auth ? 'auth' : 'offline');
       })
@@ -274,6 +284,29 @@
 
   function pullSoon() {
     if (canSync() && Date.now() - sync.lastRun > 3000) runSync();
+  }
+
+  // History (admin only): the server keeps one log row per accepted change.
+  function loadHistory(force) {
+    if (!canSync() || !isAdmin() || hist.loading) return;
+    if (!force && Date.now() - hist.at < 15000) return;
+    hist.loading = true;
+    fetch(SYNC_URL.replace(/\/+$/, '') + '/log?limit=50', { headers: { 'Authorization': 'Bearer ' + auth.token }, cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        hist.items = data && Array.isArray(data.log) ? data.log : [];
+        hist.error = false;
+      }, function () {
+        hist.error = true;
+      })
+      .then(function () {
+        hist.loading = false;
+        hist.at = Date.now();
+        if (ui.tab === 'progress') safeRender();
+      });
   }
 
   // Don't redraw under someone typing a mark or a restore code; redraw when they leave the field.
@@ -326,6 +359,20 @@
   function short(subject) { return SUBJ[subject] ? SUBJ[subject].short : subject; }
   function color(subject) { return COLORS[subject] || '#F2734B'; }
   function isDone(id) { return !!S.done[id]; }
+  function whoName(role) { return role === 'admin' ? 'Admin' : role === 'student' ? 'Hansika' : ''; }
+  var stampFmt = new Intl.DateTimeFormat('en-US', { timeZone: TZ, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  function fmtStamp(ms) {
+    var p = {};
+    stampFmt.formatToParts(new Date(ms)).forEach(function (x) { p[x.type] = x.value; });
+    return p.day + ' ' + p.month + ' ' + p.hour + ':' + p.minute + ' ' + String(p.dayPeriod || '').toUpperCase();
+  }
+  // e.g. '✓ Hansika · 4 Dec 3:10 PM'; ticks from before sync have no time, so show their date.
+  function doneText(id) {
+    var key = 'tick:' + id;
+    var who = whoName(S.by[key]);
+    var t = S.stamps[key];
+    return '✓ ' + (who ? who + ' · ' : '') + (t ? fmtStamp(t) : 'done ' + fmtShort(S.done[id]));
+  }
   function fmtMarks(n) { return Number.isInteger(n) ? String(n) : n.toFixed(1).replace(/\.0$/, ''); }
 
   function testPct(t) {
@@ -519,6 +566,7 @@
     ui.backupCode = '';
     ui.restoreMsg = null;
     ui.loginError = null;
+    hist = { items: null, at: 0, loading: false, error: false };
     render();
     window.scrollTo(0, 0);
   }
@@ -562,11 +610,11 @@
     var done = isDone(c.id);
     var meta = [esc(c.marks)];
     if (extra) meta.push(extra);
-    if (done) meta.push('✅ done ' + esc(fmtShort(S.done[c.id])));
     return '<div class="card chap big' + (done ? ' is-done' : '') + '" style="--c:' + color(c.subject) + '">' +
       '<div class="body"' + kpAttrs(c) + '><span class="tag">' + esc(short(c.subject)) + '</span>' +
       '<div class="name">' + esc(c.name) + '</div>' +
-      '<div class="meta">' + meta.join(' · ') + '</div>' + kpHint() + '</div>' + tickButton(c) + kpList(c) + '</div>';
+      '<div class="meta">' + meta.join(' · ') + '</div>' +
+      (done ? '<div class="doneby">' + esc(doneText(c.id)) + '</div>' : '') + kpHint() + '</div>' + tickButton(c) + kpList(c) + '</div>';
   }
 
   function paperCard(t) {
@@ -680,7 +728,8 @@
       '<span class="tag">' + esc(short(c.subject)) + '</span>' + (c.optional ? '<span class="badge">optional</span>' : '') +
       '<div class="name" style="font-weight:700;font-size:18px">' + esc(c.name) + '</div>' +
       '<div class="small muted">' + (c.optional ? esc(c.optional) : 'Board marks (about): ' + esc(c.marks)) + '</div>' +
-      '<div class="small muted">📅 Study on ' + esc(c.studyOn) + (isD ? ' · ✅ done ' + esc(fmtShort(S.done[c.id])) : '') + '</div>' +
+      '<div class="small muted">📅 Study on ' + esc(c.studyOn) + '</div>' +
+      (isD ? '<div class="doneby">' + esc(doneText(c.id)) + '</div>' : '') +
       kpHint() + '</div>' + tickButton(c) + '</div>' + kpList(c) +
       '<div class="row-actions"><button type="button" class="askbtn" data-ask="' + c.id + '" aria-expanded="' + open + '">' +
       (open ? 'Hide questions' : '❓ Ask me') + '</button></div>' +
@@ -756,8 +805,52 @@
           : '<span class="markval" data-markval="' + t.id + '">' + (m === undefined ? '–' : fmtMarks(m)) + '</span>') +
         '<span class="outof">/ ' + t.outOf + '</span>' +
         '<span class="pct ' + pctClass(p) + '" data-pct="' + t.id + '">' + (p === null ? '–' : p + '%') + '</span></div>' +
-        '<div class="markerr" data-err="' + t.id + '" hidden></div></div>';
+        '<div class="markerr" data-err="' + t.id + '" hidden></div>' +
+        '<div class="markby small muted" data-markby="' + t.id + '">' + esc(markByText(t.id)) + '</div></div>';
     });
+    return h;
+  }
+
+  function markByText(id) {
+    var key = 'test:' + id;
+    if (S.marks[id] === undefined || !S.by[key]) return '';
+    return 'Entered by ' + whoName(S.by[key]) + (S.stamps[key] ? ' · ' + fmtStamp(S.stamps[key]) : '');
+  }
+
+  function historyRow(e) {
+    if (!e || typeof e.key !== 'string' || !isFinite(Number(e.at))) return '';
+    var i = e.key.indexOf(':');
+    var kind = e.key.slice(0, i);
+    var id = e.key.slice(i + 1);
+    var what;
+    if (kind === 'tick' && CH[id]) {
+      var c = CH[id];
+      what = (e.value === null ? '↩️ Unticked ' : '✓ Ticked ') + short(c.subject) + ' – ' + c.name;
+    } else if (kind === 'test' && TEST[id]) {
+      var t = TEST[id];
+      var paper = short(t.subject) + ' paper ' + fmtShort(t.date);
+      what = typeof e.value === 'number' ? '📝 Mark ' + fmtMarks(e.value) + '/' + t.outOf + ' – ' + paper : '📝 Mark cleared – ' + paper;
+    } else {
+      return '';
+    }
+    var who = whoName(e.by);
+    return '<li><b>' + esc(what) + '</b><div class="small muted">' + esc((who ? who + ' · ' : '') + fmtStamp(Number(e.at))) + '</div></li>';
+  }
+
+  function historySection() {
+    var h = '<h2 class="section">🕘 History <small>who did what</small></h2><div class="card">';
+    if (!canSync()) {
+      h += '<p class="small muted" style="margin:0">History needs sync – log in again on this phone.</p></div>';
+      return h;
+    }
+    if (hist.items === null) {
+      h += '<p class="small muted" style="margin:0">' + (hist.error ? 'Could not load the history – check the internet.' : 'Loading…') + '</p></div>';
+      return h;
+    }
+    var rows = hist.items.map(historyRow).join('');
+    h += rows ? '<ul class="history">' + rows + '</ul>' : '<p class="small muted" style="margin:0">No changes yet.</p>';
+    h += '<p class="note">Newest first (last 50). Ticked by mistake? Tap the ✓ on that chapter again to untick it.</p>' +
+      '<button type="button" class="btn small ghost" data-action="history">🔄 Refresh</button></div>';
     return h;
   }
 
@@ -810,6 +903,8 @@
         '<span class="d">' + (n > 0 ? plural(n, 'day') : n === 0 ? 'Today!' : 'Done') + '</span></li>';
     });
     h += '</ul></div>';
+
+    if (isAdmin()) h += historySection();
 
     h += '<h2 class="section">💬 Share progress</h2><div class="card stack">' +
       '<button type="button" class="btn block" data-action="share">📤 Share progress</button>' +
@@ -931,6 +1026,8 @@
     var pctEl = document.querySelector('[data-pct="' + id + '"]');
     pctEl.className = 'pct ' + pctClass(p);
     pctEl.textContent = p === null ? '–' : p + '%';
+    var byEl = document.querySelector('[data-markby="' + id + '"]');
+    if (byEl) byEl.textContent = markByText(id);
     document.getElementById('testsummary').innerHTML = testSummaryHTML();
   }
 
@@ -1034,6 +1131,7 @@
     else if (action === 'restore') doRestore();
     else if (action === 'logout') doLogout();
     else if (action === 'relogin') doLogout(true);
+    else if (action === 'history') loadHistory(true);
   });
 
   document.addEventListener('keydown', function (e) {
@@ -1061,6 +1159,7 @@
     ui.tab = tab;
     render();
     if (changed) window.scrollTo(0, 0);
+    if (changed && tab === 'progress') loadHistory(true);
   }
 
   window.addEventListener('hashchange', route);

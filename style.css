@@ -116,6 +116,7 @@ button { cursor: pointer; }
 .chap .meta { font-size: 14px; color: var(--muted); margin-top: 3px; }
 .chap.is-done { background: #F3FBF5; }
 .chap.is-done .name { color: #4B7D5C; }
+.doneby { font-size: 13px; font-weight: 700; color: #2E7D4A; margin-top: 3px; }
 
 .tag {
   display: inline-block;
@@ -322,6 +323,12 @@ button { cursor: pointer; }
 .countdown li { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .countdown li:last-child { border-bottom: 0; }
 .countdown .d { font-weight: 800; color: var(--coral); }
+
+.history { list-style: none; padding: 0; margin: 0; }
+.history li { padding: 9px 0; border-bottom: 1px solid var(--line); }
+.history li:last-child { border-bottom: 0; }
+.history b { font-weight: 700; font-size: 15px; overflow-wrap: anywhere; }
+.markby:empty { display: none; }
 
 textarea {
   width: 100%; min-height: 96px;
