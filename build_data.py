@@ -57,7 +57,7 @@ SEP = " \u2013 "  # " – " as used in the Daily plan text
 EXTRA_CHAPTERS = [
     {
         "subject": "French", "name": "Leçon 1 La rentrée", "before": "Leçon 2 Après le bac",
-        "marks": "2–3 marks", "mid": 2.5, "studyOn": "4 Dec", "due": "2026-12-04",
+        "marks": "not in the board paper", "mid": 0, "studyOn": "4 Dec", "due": "2026-12-04",
         "ask": [
             "What is 'la rentrée'? (going back to school in September after the summer holidays)",
             "What is the last class of the lycée called? (la terminale)",
@@ -66,7 +66,7 @@ EXTRA_CHAPTERS = [
     },
     {
         "subject": "French", "name": "Leçon 9 C'est la fête", "before": "Leçon 10 Vive la République",
-        "marks": "2–3 marks", "mid": 2.5, "studyOn": "26 Dec", "due": "2026-12-26",
+        "marks": "not in the board paper", "mid": 0, "studyOn": "26 Dec", "due": "2026-12-26",
         "ask": [
             "Say 'Christmas' and 'New Year's Day' in French. (Noël; le jour de l'An)",
             "What do French people eat on la Chandeleur? (crêpes – on 2 February)",
@@ -74,6 +74,16 @@ EXTRA_CHAPTERS = [
         ],
     },
 ]
+
+# Optional chapters stay on the Chapters screen (tickable, ids unchanged) but are
+# left out of the daily plan and board progress. All chapters of non-board
+# subjects are optional; these board-subject chapters are not in the CBSE
+# 2026-27 Class X board paper (French 018 curriculum: Entre Jeunes lessons 2-8, 10).
+SCHOOL_SUBJECT_NOTE = "school subject – not in the board exam"
+NOT_IN_BOARD = {
+    ("French", "Leçon 1 La rentrée"): "school test only – not in the board syllabus",
+    ("French", "Leçon 9 C'est la fête"): "school test only – not in the board syllabus",
+}
 
 
 def iso(value):
@@ -208,6 +218,19 @@ def add_key_points(chapters):
     assert not unused, f"key points for unknown chapters: {sorted(unused)}"
 
 
+def mark_optional(chapters):
+    board = {name for name, _short, is_board, _out in SUBJECTS if is_board}
+    found = set()
+    for ch in chapters:
+        key = (ch["subject"], ch["name"])
+        if ch["subject"] not in board:
+            ch["optional"] = SCHOOL_SUBJECT_NOTE
+        elif key in NOT_IN_BOARD:
+            ch["optional"] = NOT_IN_BOARD[key]
+            found.add(key)
+    assert found == set(NOT_IN_BOARD), f"NOT_IN_BOARD chapters not found: {set(NOT_IN_BOARD) - found}"
+
+
 def read_tests(ws):
     tests = []
     for row in ws.iter_rows(min_row=5, values_only=True):
@@ -251,10 +274,10 @@ def read_plan(ws, chapters, tests):
             subj = PLAN_SUBJECT_ALIASES.get(subj.strip(), subj.strip())
             ch = by_name.get((subj, name.strip()))
             assert ch, f"{date}: plan line does not match a chapter: {line}"
-            if ch["id"] not in chapter_ids:
+            if ch["id"] not in chapter_ids and not ch.get("optional"):
                 chapter_ids.append(ch["id"])
         for ch in chapters:
-            if ch["due"] == date and ch["id"] not in chapter_ids:
+            if ch["due"] == date and ch["id"] not in chapter_ids and not ch.get("optional"):
                 chapter_ids.append(ch["id"])
         for extra in EXTRA_CHAPTERS:
             eid = chapter_id(extra["subject"], extra["name"])
@@ -296,6 +319,7 @@ def main():
     chapters = read_chapters(wb["Chapters"])
     add_extra_chapters(chapters)
     add_key_points(chapters)
+    mark_optional(chapters)
     tests = read_tests(wb["Test marks"])
     plan, plan_note = read_plan(wb["Daily plan"], chapters, tests)
     boards = read_boards(wb)
@@ -318,10 +342,12 @@ def main():
         f"window.STUDY_DATA = {body};\n",
         encoding="utf-8",
     )
-    empty_days = [d["date"] for d in plan if not any(c["due"] == d["date"] for c in chapters)]
+    empty_days = [d["date"] for d in plan if not d["chapters"]]
+    optional = sum(1 for c in chapters if c.get("optional"))
     print(f"Wrote {OUT}")
-    print(f"  {len(chapters)} chapters, {len(plan)} plan days, {len(tests)} tests, {len(boards)} board exams")
-    print(f"  plan days with no chapter due: {empty_days or 'none'}")
+    print(f"  {len(chapters)} chapters ({len(chapters) - optional} board, {optional} optional), "
+          f"{len(plan)} plan days, {len(tests)} tests, {len(boards)} board exams")
+    print(f"  plan days with no board chapter: {empty_days or 'none'}")
 
 
 if __name__ == "__main__":

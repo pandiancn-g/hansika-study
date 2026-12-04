@@ -38,8 +38,13 @@
   D.plan.forEach(function (p) { PLAN[p.date] = p; });
   var TEST = {};
   D.tests.forEach(function (t) { TEST[t.id] = t; });
+  // Optional chapters (school-only subjects and lessons outside the board syllabus) stay tickable
+  // on the Chapters screen but are left out of Today, Catch up, points and board progress.
+  var BOARD_CH = D.chapters.filter(function (c) { return !c.optional; });
+  var OPT_CH = D.chapters.filter(function (c) { return !!c.optional; });
+  var BOARD_SUBJECTS = D.subjects.filter(function (s) { return s.board; });
   var DUE = {};
-  D.chapters.forEach(function (c) { (DUE[c.due] = DUE[c.due] || []).push(c.id); });
+  BOARD_CH.forEach(function (c) { (DUE[c.due] = DUE[c.due] || []).push(c.id); });
   var PLAN_START = D.plan[0].date;
   var PLAN_END = D.plan[D.plan.length - 1].date;
 
@@ -51,7 +56,7 @@
   var today = todayISO();
   var S = load();
   var auth = loadAuth();
-  var ui = { tab: 'today', subject: sessionGet('subject') || D.subjects[0].name, ask: {}, answers: {}, kp: {}, backupCode: '', restoreMsg: null };
+  var ui = { tab: 'today', subject: sessionGet('subject') || BOARD_SUBJECTS[0].name, ask: {}, answers: {}, kp: {}, optOpen: sessionGet('optOpen') === '1', backupCode: '', restoreMsg: null };
 
   // ---------- storage ----------
   // Every editable value is an item: 'tick:<chapterId>' (date string) or 'test:<testId>' (mark).
@@ -365,10 +370,10 @@
   }
 
   function stats() {
-    var doneCount = D.chapters.filter(function (c) { return isDone(c.id); }).length;
-    var planned = D.chapters.filter(function (c) { return c.due <= today; });
+    var doneCount = BOARD_CH.filter(function (c) { return isDone(c.id); }).length;
+    var planned = BOARD_CH.filter(function (c) { return c.due <= today; });
     var plannedDone = planned.filter(function (c) { return isDone(c.id); }).length;
-    var overdue = D.chapters.filter(function (c) { return c.due < today && !isDone(c.id); })
+    var overdue = BOARD_CH.filter(function (c) { return c.due < today && !isDone(c.id); })
       .sort(function (a, b) { return a.due < b.due ? -1 : a.due > b.due ? 1 : 0; });
     var marked = D.tests.filter(function (t) { return S.marks[t.id] !== undefined; });
     var testPoints = 0;
@@ -384,7 +389,9 @@
     var nextBoard = D.boards.filter(function (b) { return b.date >= today; })[0] || null;
     return {
       doneCount: doneCount,
-      total: D.chapters.length,
+      total: BOARD_CH.length,
+      optDone: OPT_CH.filter(function (c) { return isDone(c.id); }).length,
+      optTotal: OPT_CH.length,
       planned: planned.length,
       plannedDone: plannedDone,
       behind: Math.max(0, planned.length - plannedDone),
@@ -422,7 +429,7 @@
     var st = stats();
     var lines = [
       "📚 Hansika's study update – " + fmtShort(today),
-      '✅ Chapters done: ' + st.doneCount + ' / ' + st.total,
+      '✅ Board chapters done: ' + st.doneCount + ' / ' + st.total,
       st.behind ? '⏳ Behind by: ' + plural(st.behind, 'chapter') : '⏳ Behind by: 0 – on track 👍',
       '🔥 Streak: ' + plural(st.streak, 'day'),
       '⭐ Points: ' + st.points + ' (' + st.level.name + ')'
@@ -603,7 +610,7 @@
   function todayList(st, plan) {
     var h = '';
     if (plan) {
-      var ids = plan.chapters;
+      var ids = plan.chapters.filter(function (id) { return CH[id] && !CH[id].optional; });
       var left = ids.filter(function (id) { return !isDone(id); }).length;
       h += '<h2 class="section">📚 What to learn today <small>' + esc(plan.label) + '</small></h2>';
       if (left === 0 && ids.length) h += '<div class="done-all">🎉 All done for today – brilliant!</div>';
@@ -620,7 +627,7 @@
       if (upcoming) {
         h += '<h2 class="section">⏭️ Coming up <small>' + esc(fmtShort(upcoming.date)) + ' (' + inDays(diffDays(today, upcoming.date)) + ')</small></h2>';
         upcoming.tests.forEach(function (tid) { h += paperCard(TEST[tid]); });
-        upcoming.chapters.forEach(function (id) { h += chapterCard(CH[id], ''); });
+        upcoming.chapters.forEach(function (id) { if (CH[id] && !CH[id].optional) h += chapterCard(CH[id], ''); });
       } else {
         h += '<p class="tip">The December plan is finished. Keep revising and tick anything left below. 🌟</p>';
       }
@@ -636,38 +643,56 @@
   }
 
   function viewChapters() {
-    var subj = SUBJ[ui.subject] ? ui.subject : D.subjects[0].name;
+    var subj = SUBJ[ui.subject] && SUBJ[ui.subject].board ? ui.subject : BOARD_SUBJECTS[0].name;
     var h = '<header class="pagehead"><h1>Chapters</h1><p>Tap a chapter for its key points. Tap ✓ when it is done.</p>' + syncLine() + '</header>';
     h += '<div class="chips" role="group" aria-label="Subject">';
-    D.subjects.forEach(function (s) {
-      var list = D.chapters.filter(function (c) { return c.subject === s.name; });
+    BOARD_SUBJECTS.forEach(function (s) {
+      var list = BOARD_CH.filter(function (c) { return c.subject === s.name; });
       var done = list.filter(function (c) { return isDone(c.id); }).length;
       h += '<button type="button" class="chip" data-subj="' + esc(s.name) + '" aria-pressed="' + (s.name === subj) +
         '" style="--c:' + color(s.name) + '">' + esc(s.short) + ' <small>' + done + '/' + list.length + '</small></button>';
     });
     h += '</div>';
 
-    var s = SUBJ[subj];
-    var list = D.chapters.filter(function (c) { return c.subject === subj; });
+    var list = BOARD_CH.filter(function (c) { return c.subject === subj; });
     var done = list.filter(function (c) { return isDone(c.id); }).length;
     var board = D.boards.filter(function (b) { return b.subject === subj; })[0];
-    h += '<div class="card subjsum"><div><b>' + esc(subj) + '</b>' + (s.board ? '' : '<span class="badge">school exam</span>') +
-      '<div class="small muted">' + (board ? 'Board exam ' + esc(fmtYear(board.date)) : 'School exam – not a CBSE board paper') + '</div></div>' +
+    h += '<div class="card subjsum"><div><b>' + esc(subj) + '</b>' +
+      '<div class="small muted">' + (board ? 'Board exam ' + esc(fmtYear(board.date)) : '') + '</div></div>' +
       '<div class="center"><b>' + done + '/' + list.length + '</b><div class="small muted">done</div></div></div>';
+    list.forEach(function (c) { h += chapterItem(c); });
 
-    list.forEach(function (c) {
-      var isD = isDone(c.id);
-      var open = !!ui.ask[c.id];
-      h += '<div class="card chapter-item' + (isD ? ' is-done' : '') + '" style="--c:' + color(c.subject) + '">' +
-        '<div class="top"><div class="body"' + kpAttrs(c) + '>' +
-        '<span class="tag">' + esc(short(c.subject)) + '</span>' + (s.board ? '' : '<span class="badge">school exam</span>') +
-        '<div class="name" style="font-weight:700;font-size:18px">' + esc(c.name) + '</div>' +
-        '<div class="small muted">' + (s.board ? 'Board marks (about): ' : '') + esc(c.marks) + '</div>' +
-        '<div class="small muted">📅 Study on ' + esc(c.studyOn) + (isD ? ' · ✅ done ' + esc(fmtShort(S.done[c.id])) : '') + '</div>' +
-        kpHint() + '</div>' + tickButton(c) + '</div>' + kpList(c) +
-        '<div class="row-actions"><button type="button" class="askbtn" data-ask="' + c.id + '" aria-expanded="' + open + '">' +
-        (open ? 'Hide questions' : '❓ Ask me') + '</button></div>' +
-        (open ? askBox(c) : '') + '</div>';
+    h += optionalSection();
+    return h;
+  }
+
+  function chapterItem(c) {
+    var isD = isDone(c.id);
+    var open = !!ui.ask[c.id];
+    return '<div class="card chapter-item' + (isD ? ' is-done' : '') + '" style="--c:' + color(c.subject) + '">' +
+      '<div class="top"><div class="body"' + kpAttrs(c) + '>' +
+      '<span class="tag">' + esc(short(c.subject)) + '</span>' + (c.optional ? '<span class="badge">optional</span>' : '') +
+      '<div class="name" style="font-weight:700;font-size:18px">' + esc(c.name) + '</div>' +
+      '<div class="small muted">' + (c.optional ? esc(c.optional) : 'Board marks (about): ' + esc(c.marks)) + '</div>' +
+      '<div class="small muted">📅 Study on ' + esc(c.studyOn) + (isD ? ' · ✅ done ' + esc(fmtShort(S.done[c.id])) : '') + '</div>' +
+      kpHint() + '</div>' + tickButton(c) + '</div>' + kpList(c) +
+      '<div class="row-actions"><button type="button" class="askbtn" data-ask="' + c.id + '" aria-expanded="' + open + '">' +
+      (open ? 'Hide questions' : '❓ Ask me') + '</button></div>' +
+      (open ? askBox(c) : '') + '</div>';
+  }
+
+  function optionalSection() {
+    if (!OPT_CH.length) return '';
+    var done = OPT_CH.filter(function (c) { return isDone(c.id); }).length;
+    var h = '<button type="button" class="card opt-toggle" data-action="optional" aria-expanded="' + ui.optOpen + '">' +
+      '<span><b>📘 Optional – school tests only</b><span class="small muted">Not in the board exam · ' + done + '/' + OPT_CH.length + ' done</span></span>' +
+      '<span class="kp-arrow" aria-hidden="true">▾</span></button>';
+    if (!ui.optOpen) return h;
+    var subjects = [];
+    OPT_CH.forEach(function (c) { if (subjects.indexOf(c.subject) === -1) subjects.push(c.subject); });
+    subjects.forEach(function (name) {
+      h += '<h3 class="opt-subj" style="--c:' + color(name) + '">' + esc(name) + '</h3>';
+      OPT_CH.filter(function (c) { return c.subject === name; }).forEach(function (c) { h += chapterItem(c); });
     });
     return h;
   }
@@ -735,7 +760,7 @@
     var h = '<header class="pagehead"><h1>Progress</h1><p>' + esc(fmtLong(today)) + '</p>' + syncLine() + '</header>';
 
     var overallPct = Math.round(st.doneCount / st.total * 100);
-    h += '<div class="card"><div class="subjsum"><div><b>Chapters done</b><div class="small muted">all 9 subjects</div></div>' +
+    h += '<div class="card"><div class="subjsum"><div><b>Board chapters done</b><div class="small muted">' + BOARD_SUBJECTS.length + ' board subjects</div></div>' +
       '<b>' + st.doneCount + ' / ' + st.total + '</b></div><div class="bar" style="margin-top:10px"><i style="width:' + overallPct + '%"></i></div>' +
       '<div class="small muted" style="margin-top:4px">' + overallPct + '% done</div></div>';
 
@@ -746,25 +771,28 @@
       '<p class="note">' + (st.behind ? 'Behind by = chapters due on or before today that are not ticked yet.' : 'Not behind at all – well done! 🌟') + '</p></div>';
 
     h += '<h2 class="section">📊 By subject</h2><div class="card bars">';
-    D.subjects.forEach(function (s) {
-      var list = D.chapters.filter(function (c) { return c.subject === s.name; });
+    BOARD_SUBJECTS.forEach(function (s) {
+      var list = BOARD_CH.filter(function (c) { return c.subject === s.name; });
       var done = list.filter(function (c) { return isDone(c.id); }).length;
       var pct = Math.round(done / list.length * 100);
       h += '<div class="barrow" style="--c:' + color(s.name) + '"><div class="lab"><span>' + esc(s.name) +
-        (s.board ? '' : ' <span class="badge">school exam</span>') + '</span><span>' + done + '/' + list.length + ' · ' + pct + '%</span></div>' +
+        '</span><span>' + done + '/' + list.length + ' · ' + pct + '%</span></div>' +
         '<div class="bar"><i style="width:' + pct + '%"></i></div></div>';
     });
+    if (st.optTotal) {
+      h += '<p class="note">Optional (school tests only, not counted above): ' + st.optDone + '/' + st.optTotal + ' done.</p>';
+    }
     h += '</div>';
 
     h += '<h2 class="section">🎯 Board marks covered</h2><div class="card bars">';
-    D.subjects.filter(function (s) { return s.board; }).forEach(function (s) {
-      var covered = D.chapters.filter(function (c) { return c.subject === s.name && isDone(c.id); })
+    BOARD_SUBJECTS.forEach(function (s) {
+      var covered = BOARD_CH.filter(function (c) { return c.subject === s.name && isDone(c.id); })
         .reduce(function (a, c) { return a + c.mid; }, 0);
       var pct = Math.min(100, Math.round(covered / s.outOf * 100));
       h += '<div class="barrow" style="--c:' + color(s.name) + '"><div class="lab"><span>' + esc(s.name) + '</span><span>' +
         fmtMarks(covered) + ' / ' + s.outOf + ' · ' + pct + '%</span></div><div class="bar"><i style="width:' + pct + '%"></i></div></div>';
     });
-    var frenchTotal = D.chapters.filter(function (c) { return c.subject === 'French'; })
+    var frenchTotal = BOARD_CH.filter(function (c) { return c.subject === 'French'; })
       .reduce(function (a, c) { return a + c.mid; }, 0);
     h += '<p class="note">Approximate theory marks of the ticked chapters (middle of each "about" range). Out of 80; AI out of 50 theory. ' +
       'French chapters add up to about ' + fmtMarks(frenchTotal) + ' (a rough guide – only 5 of the 8 grammar topics come); the reading and short-writing marks are not chapters.</p></div>';
@@ -866,7 +894,8 @@
     render();
     var again = document.querySelector('[data-tick="' + id + '"]');
     if (again) again.classList.add('pop');
-    if (!wasComplete && dayComplete(today)) toast('🔥 Day complete! +10 ⭐');
+    if (CH[id] && CH[id].optional) toast('✓ Optional chapter done');
+    else if (!wasComplete && dayComplete(today)) toast('🔥 Day complete! +10 ⭐');
     else toast(['+10 ⭐ Nice work!', '+10 ⭐ Well done!', '+10 ⭐ Keep going!', '+10 ⭐ Super!'][Math.floor(Math.random() * 4)]);
   }
 
@@ -988,6 +1017,12 @@
       return;
     }
     var action = el.getAttribute('data-action');
+    if (action === 'optional') {
+      ui.optOpen = !ui.optOpen;
+      sessionSet('optOpen', ui.optOpen ? '1' : '0');
+      render();
+      return;
+    }
     if (action === 'share') doShare();
     else if (action === 'backup') doBackup();
     else if (action === 'restore') doRestore();

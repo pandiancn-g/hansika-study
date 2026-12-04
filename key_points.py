@@ -76,6 +76,7 @@ KEY_POINTS = {
             "Angle of depression = angle of elevation from the other point (alternate angles).",
             "Always draw the figure first; most questions use tan θ = height ÷ distance.",
             "⭐ Two-angle questions (tower seen from two points) – the usual 5-mark long answer.",
+            "Board questions use only 30°, 45° and 60°, with at most two right triangles.",
             "Use √3 ≈ 1.732 and √2 ≈ 1.414; write the unit (m) in the answer.",
         ],
         "Ch 10 Circles": [
@@ -89,7 +90,7 @@ KEY_POINTS = {
         "Ch 11 Areas Related to Circles": [
             "Area of sector = (θ/360°) × πr²; length of arc = (θ/360°) × 2πr.",
             "Area of segment = area of sector − area of triangle.",
-            "⭐ Segment questions use only 60° (equilateral triangle, (√3/4)r²) or 90° (½r²) angles.",
+            "⭐ Segment questions use only 60°, 90° or 120° angles – triangle area (√3/4)r², ½r², (√3/4)r².",
             "Clock hands, pendulum swing and car wiper questions are sector questions.",
             "Perimeter of a sector = 2r + arc length.",
             "Use π = 22/7 or 3.14 exactly as the question says.",
@@ -205,7 +206,7 @@ KEY_POINTS = {
             "⭐ Myopia (concave lens) and hypermetropia (convex lens) – draw defect and corrected diagrams; presbyopia uses bifocals.",
             "Prism: angle of deviation (diagram); dispersion of white light into VIBGYOR – violet bends most.",
             "Atmospheric refraction: twinkling stars, early sunrise and late sunset.",
-            "Scattering of light: blue sky, red sun at sunrise and sunset, Tyndall effect.",
+            "Scattering of light: Tyndall effect, why the sky is blue (colour of the sun at sunrise/sunset is not in the syllabus).",
         ],
         "Ch 11 Electricity": [
             "Current I = Q/t (ampere); potential difference V = W/Q (volt); ammeter in series, voltmeter in parallel.",
@@ -279,20 +280,19 @@ KEY_POINTS = {
             "Map: locate the major soil types of India.",
         ],
         "Geography: Forest and Wildlife Resources": [
-            "Per the CBSE syllabus this chapter is for school periodic tests, not the board paper – check with your teacher.",
+            "India is one of the world's richest countries in biodiversity; forests keep the ecosystem balanced.",
             "Species categories: normal, endangered, vulnerable, rare, endemic, extinct – one example each.",
             "Causes of loss: farming expansion, mining, big dams, grazing, shifting cultivation.",
             "Wildlife Protection Act 1972; Project Tiger 1973.",
             "Reserved, protected and unclassed forests.",
-            "Community conservation: Chipko movement, Bishnois, Sariska, Beej Bachao Andolan, Joint Forest Management (Odisha 1988).",
+            "⭐ Community conservation: Chipko movement, Bishnois, Sariska, Beej Bachao Andolan, Joint Forest Management (Odisha 1988).",
         ],
         "Geography: Water Resources": [
-            "⭐ CBSE tests the theory in school periodic tests; the board asks the dam map items – check with your teacher.",
             "Water scarcity comes from over-use, population and unequal access – not only low rainfall.",
             "Multipurpose river projects: Nehru called dams 'temples of modern India'; irrigation, power, flood control.",
             "Problems of big dams: people displaced, silt, floods; Narmada Bachao Andolan (Sardar Sarovar).",
             "Rainwater harvesting: guls/kuls (Western Himalayas), tankas (Rajasthan), rooftop (Shillong), bamboo drip (Meghalaya).",
-            "Map: Salal, Bhakra Nangal, Tehri, Rana Pratap Sagar, Sardar Sarovar, Hirakud, Nagarjuna Sagar, Tungabhadra.",
+            "⭐ Map: Salal, Bhakra Nangal, Tehri, Rana Pratap Sagar, Sardar Sarovar, Hirakud, Nagarjuna Sagar, Tungabhadra.",
         ],
         "Geography: Agriculture": [
             "Farming types: primitive subsistence (slash and burn), intensive subsistence, commercial, plantation.",
@@ -309,6 +309,7 @@ KEY_POINTS = {
             "Conventional energy: coal (lignite, bituminous, anthracite), petroleum, natural gas, thermal and hydel power.",
             "⭐ Non-conventional energy: solar, wind, tidal, geothermal, biogas, nuclear – why India needs them.",
             "⭐ How to conserve minerals and energy – common 3-mark question.",
+            "Map: iron ore mines (Mayurbhanj, Durg, Bailadila, Bellary, Kudremukh), coal mines, oil fields, thermal and nuclear power plants.",
         ],
         "Geography: Manufacturing Industries": [
             "Why manufacturing matters; agro-based vs mineral-based; public, private, joint and cooperative sectors.",
@@ -388,17 +389,18 @@ KEY_POINTS = {
             "Self Help Groups (15–20 members, mostly women); Grameen Bank of Bangladesh (Muhammad Yunus).",
         ],
         "Economics: Globalisation (two topics only)": [
-            "MNC = a company that owns or controls production in more than one country.",
-            "MNCs choose places with cheap labour, nearby markets and helpful government policies.",
-            "⭐ Ways MNCs spread: own factories, joint ventures, buying local companies, orders to small producers.",
-            "Examples: Cargill bought Parakh Foods; Ford Motors' joint venture with Mahindra in Chennai.",
-            "Only two topics are in the syllabus – short 2–3 mark questions.",
+            "Board asks only two topics: 'What is Globalisation?' and 'Factors that have enabled Globalisation'.",
+            "⭐ Globalisation = rapid integration of countries through trade, investment, technology and movement of people.",
+            "MNCs (companies producing in more than one country) are the main drivers of globalisation.",
+            "⭐ Factor 1 – technology: faster, cheaper transport (containers, air) and information technology (internet, phones).",
+            "⭐ Factor 2 – liberalisation: removing trade barriers and limits on foreign investment (India, 1991).",
+            "Result: more goods to choose from and closer links between markets – short 2–3 mark questions.",
         ],
         "Map: History (Nationalism in India places)": [
-            "Congress sessions: Calcutta (Sept 1920), Nagpur (Dec 1920), Madras (1927), Lahore (1929).",
+            "Congress sessions: Calcutta (Sept 1920), Nagpur (Dec 1920), Madras (1927).",
             "Champaran (Bihar) – indigo farmers' satyagraha 1917.",
             "Kheda (Gujarat) – peasant satyagraha; Ahmedabad – cotton mill workers 1918.",
-            "Amritsar – Jallianwala Bagh 1919; Chauri Chaura (UP) – Non-Cooperation called off 1922.",
+            "Jallianwala Bagh (Amritsar, Punjab) – massacre of 1919.",
             "⭐ Dandi (Gujarat coast) – Salt March, Civil Disobedience 1930.",
         ],
         "Map: Geography (dams, soils, crops)": [
@@ -654,6 +656,7 @@ KEY_POINTS = {
 
     "French": {
         "Leçon 1 La rentrée": [
+            "Optional: the CBSE board paper uses lessons 2–8 and 10 only – this lesson is for school tests.",
             "'La rentrée' = going back to school in September after the summer holidays.",
             "⭐ French school system: maternelle → primaire → collège (6e to 3e, brevet) → lycée (2de, 1re, terminale, bac).",
             "School words: l'emploi du temps, les fournitures scolaires, la cantine, le proviseur, une note (out of 20).",
@@ -710,11 +713,11 @@ KEY_POINTS = {
             "Textbook Q&A and vocabulary questions on the lesson.",
         ],
         "Leçon 9 C'est la fête": [
+            "Optional: the CBSE board paper uses lessons 2–8 and 10 only – this lesson is for school tests.",
             "Winter festivals: Noël (25 décembre), la Saint-Sylvestre (31 décembre), le jour de l'An (1er janvier).",
             "L'Épiphanie (6 janvier) – galette des rois with a hidden fève; la Chandeleur (2 février) – crêpes.",
             "Poisson d'avril (1er avril), fête du Travail (1er mai, muguet), fête de la Musique (21 juin).",
             "⭐ La fête nationale: le 14 juillet – défilé and feux d'artifice (storming of the Bastille, 1789).",
-            "Words: fêter, célébrer, un cadeau, un défilé, les feux d'artifice.",
             "Compare with festivals you celebrate (Diwali, Eid) – short answer or letter topic.",
         ],
         "Leçon 10 Vive la République": [
@@ -725,11 +728,12 @@ KEY_POINTS = {
             "Textbook Q&A and vocabulary questions on the lesson.",
         ],
         "Grammar: Verbs, all tenses": [
-            "⭐ Always asked (5 marks): présent, passé composé, imparfait, futur simple, futur proche, passé récent, impératif.",
+            "⭐ Compulsory 5-mark question: présent, impératif, imparfait, passé composé, futur simple, plus-que-parfait, futur antérieur, conditionnel présent.",
             "Passé composé: avoir + participle; être with movement verbs and reflexive verbs (agreement: elle est allée).",
             "Imparfait: nous-stem + -ais, -ais, -ait, -ions, -iez, -aient (être → ét-).",
             "Futur simple: infinitive + -ai, -as, -a, -ons, -ez, -ont; irregular stems ser-, aur-, ir-, fer-, viendr-, verr-, pourr-.",
-            "Futur proche = aller + infinitive; passé récent = venir de + infinitive.",
+            "Conditionnel présent = futur stem + imparfait endings (je voudrais, j'irais).",
+            "Plus-que-parfait = imparfait of avoir/être + participle (j'avais fini); futur antérieur = futur of avoir/être + participle (j'aurai fini).",
             "Irregular participles: fait, pris, vu, eu, été, mis, dit, écrit, venu, lu.",
         ],
         "Grammar: Pronouns (COD, COI, y, en, toniques)": [
@@ -766,6 +770,7 @@ KEY_POINTS = {
             "que = object, followed by subject + verb: Le livre que je lis est bon.",
             "où = place or time: La ville où j'habite; le jour où il est venu.",
             "⭐ dont replaces de + noun: Le film dont je parle (parler de).",
+            "Compound: lequel, laquelle, lesquels, lesquelles after a preposition (la table sur laquelle…); auquel, duquel.",
             "Board type: join two sentences with the right relative pronoun.",
         ],
         "Grammar: Possessives": [
@@ -792,8 +797,9 @@ KEY_POINTS = {
         "Writing: Informal letter": [
             "Format: place and date top right (Abu Dhabi, le 3 décembre 2026), Cher/Chère + name, body, closing, your name.",
             "⭐ Opening: Comment vas-tu ? / Merci pour ta lettre. Closing: Grosses bises, Amitiés, À bientôt.",
-            "Use the 'tu' form all through; keep to the word limit (about 80–100 words).",
-            "Common topics: holidays, a festival, birthday, school trip, health, environment.",
+            "Use the 'tu' form all through; about 80 words.",
+            "Topics come from the themes of lessons 2–8 and 10: studies, jobs, reading, media, hobbies, health, environment, France.",
+            "Short compositions (30–35 words): a message, rearranging a dialogue, completing a story.",
             "Mix tenses – passé composé for past events, futur for plans – to score higher.",
         ],
     },
