@@ -9,6 +9,8 @@
   var D = window.STUDY_DATA;
   var KEY = 'hansikaStudy.v1';
   var AUTH_KEY = 'hansikaStudy.auth';
+  var DEVICE_KEY = 'hansikaStudy.device';
+  var APP_VERSION = 'v10';
   // Light lock only: anyone reading this public code can bypass it. Keys are
   // SHA-256 of username + ':' + password + ':' + SALT; no passwords are stored.
   var SALT = 'hansika-study:v1:9f3c2a';
@@ -120,7 +122,8 @@
   // stamps[key] = ms of the last change (0 = from before sync existed); a removed value keeps its
   // stamp so the removal also syncs. dirty[key] = changed here and not yet confirmed by the server.
   // by[key] = role ('student' / 'admin') that made the last change, as recorded by the server.
-  function blank() { return { v: 1, done: {}, marks: {}, started: {}, stamps: {}, dirty: {}, by: {}, updated: null, lastBackup: null }; }
+  // recovered = pending changes from before v10 have been re-stamped and sent once (see restampPending).
+  function blank() { return { v: 1, done: {}, marks: {}, started: {}, stamps: {}, dirty: {}, by: {}, recovered: false, updated: null, lastBackup: null }; }
   function validRole(r) { return r === 'student' || r === 'admin'; }
 
   function normalise(s) {
@@ -158,6 +161,7 @@
       Object.keys(s.by).forEach(function (k) { if (ITEM_RE.test(k) && validRole(s.by[k])) out.by[k] = s.by[k]; });
     }
     if (!hasStamps) itemKeys(out).forEach(function (k) { out.dirty[k] = true; });
+    out.recovered = s.recovered === true;
     out.updated = typeof s.updated === 'string' ? s.updated : null;
     out.lastBackup = typeof s.lastBackup === 'string' ? s.lastBackup : null;
     return out;
@@ -237,12 +241,40 @@
 
   // ---------- cloud sync (Cloudflare Worker + D1; off when SYNC_URL is empty) ----------
   function syncOn() { return !!SYNC_URL; }
-  function canSync() { return syncOn() && !!auth && !!auth.token && sync.state !== 'auth'; }
+  // 'auth' = server refused the token; 'mismatch' = token belongs to the other login. Both need a fresh login.
+  function syncBroken() { return syncOn() && !!auth && (!auth.token || sync.state === 'auth' || sync.state === 'mismatch'); }
+  function canSync() { return syncOn() && !!auth && !syncBroken(); }
+  function waitingCount() { return Object.keys(S.dirty).length; }
+
+  function deviceId() {
+    var id = null;
+    try { id = localStorage.getItem(DEVICE_KEY); } catch (e) { /* private mode */ }
+    if (!id || !/^d-[0-9a-f]{16}$/.test(id)) {
+      var b = new Uint8Array(8);
+      crypto.getRandomValues(b);
+      id = 'd-' + Array.prototype.map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+      try { localStorage.setItem(DEVICE_KEY, id); } catch (e) { /* new id next time */ }
+    }
+    return id;
+  }
+
+  function syncHeaders() {
+    return { 'Authorization': 'Bearer ' + auth.token, 'X-Device': deviceId(), 'X-App': APP_VERSION };
+  }
+
+  // Pending changes made while this phone could not sync (or before this version) would lose to newer
+  // changes from the other phone under last-write-wins; give them a fresh time so they win once sent.
+  function restampPending() {
+    Object.keys(S.dirty).forEach(function (k) {
+      if (getItem(S, k) !== null) S.stamps[k] = Math.max(Date.now(), (S.stamps[k] || 0) + 1);
+    });
+  }
 
   function syncText() {
     if (!syncOn() || !auth) return '';
-    if (!auth.token) return 'Log in again once to turn on sync';
-    if (sync.state === 'auth') return 'Please log in again to sync';
+    if (!auth.token) return 'Not syncing – log in again';
+    if (sync.state === 'auth') return 'Not syncing – log in again';
+    if (sync.state === 'mismatch') return 'Not syncing – wrong login on this phone, log in again';
     if (sync.state === 'saving' || (hasDirty() && sync.state !== 'offline')) return 'Saving…';
     if (sync.state === 'offline') return 'Offline – will sync later';
     if (sync.state === 'ok' && sync.at) {
@@ -257,9 +289,44 @@
   }
 
   function setSync(state) {
+    var before = bannerKind();
     sync.state = state;
     var text = syncText();
     document.querySelectorAll('[data-sync]').forEach(function (el) { el.textContent = text; });
+    document.querySelectorAll('[data-syncdiag]').forEach(function (el) { el.textContent = syncDiagText(); });
+    if (bannerKind() !== before) safeRender();
+  }
+
+  // Shown at the top of every screen: 'login' = this phone is not syncing; 'waiting' = offline with unsent changes.
+  function bannerKind() {
+    if (!auth || !syncOn()) return '';
+    if (syncBroken()) return 'login';
+    if (sync.state === 'offline' && hasDirty()) return 'waiting';
+    return '';
+  }
+
+  function syncBanner() {
+    var kind = bannerKind();
+    var n = waitingCount();
+    if (kind === 'login') {
+      return '<div class="card syncwarn"><b>⚠️ This phone is not syncing</b><p>' +
+        (n ? plural(n, 'change') + ' are saved only on this phone. ' : '') +
+        'Log in again once – nothing on this phone is lost.</p>' +
+        '<button type="button" class="btn block" data-action="relogin">🔄 Log in again</button></div>';
+    }
+    if (kind === 'waiting') {
+      return '<div class="card syncwarn amber"><b>⏳ ' + plural(n, 'change') + ' waiting to sync</b>' +
+        '<p>Check the internet. They are saved on this phone and will sync by themselves.</p></div>';
+    }
+    return '';
+  }
+
+  // Progress: 'Logged in as Hansika · Synced ✓ 11:30 AM · 0 waiting'
+  function syncDiagText() {
+    if (!auth) return '';
+    var who = 'Logged in as ' + (isAdmin() ? 'Admin' : 'Hansika');
+    if (!syncOn()) return who + ' · sync is off';
+    return who + ' · ' + syncText() + ' · ' + waitingCount() + ' waiting';
   }
 
   function schedulePush() {
@@ -296,6 +363,7 @@
     sync.busy = true;
     sync.lastRun = Date.now();
 
+    if (!S.recovered) restampPending();
     var keys = Object.keys(S.dirty);
     var sent = {};
     var body = null;
@@ -313,7 +381,7 @@
     var killer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 15000);
     var req = {
       method: body ? 'POST' : 'GET',
-      headers: { 'Authorization': 'Bearer ' + auth.token },
+      headers: syncHeaders(),
       cache: 'no-store',
       signal: ctrl ? ctrl.signal : undefined
     };
@@ -330,40 +398,58 @@
         return res.json();
       })
       .then(function (data) {
+        // The server reports which login the token belongs to; never keep syncing under the other login.
+        if (data && validRole(data.role) && data.role !== auth.role) throw { mismatch: true };
         keys.forEach(function (k) { if ((S.stamps[k] || 0) === sent[k]) delete S.dirty[k]; });
         var changed = mergeRemote(data && data.items);
+        S.recovered = true;
         writeLocal();
         sync.at = new Date();
         setSync('ok');
         if (changed) safeRender();
         if (ui.tab === 'progress' && (changed || keys.length)) loadHistory(true);
-      }, function (err) {
-        setSync(err && err.auth ? 'auth' : 'offline');
+      }).catch(function (err) {
+        setSync(err && err.mismatch ? 'mismatch' : err && err.auth ? 'auth' : 'offline');
       })
       .then(function () {
         clearTimeout(killer);
         sync.busy = false;
         if (sync.again) { sync.again = false; runSync(); }
         else if (hasDirty() && sync.state === 'ok') schedulePush();
+        else if (sync.onIdle) { var f = sync.onIdle; sync.onIdle = null; f(); }
       });
+  }
+
+  // Send pending changes before fn (used by log out); gives up after a few seconds and keeps them on the phone.
+  function flushThen(fn) {
+    var done = false;
+    var once = function () { if (!done) { done = true; sync.onIdle = null; fn(); } };
+    if (!hasDirty() || !canSync()) { once(); return; }
+    sync.onIdle = once;
+    setTimeout(once, 6000);
+    runSync();
   }
 
   function pullSoon() {
     if (canSync() && Date.now() - sync.lastRun > 3000) runSync();
   }
 
-  // History (admin only): the server keeps one log row per accepted change.
+  // History and phones (admin only): the server keeps one log row per accepted change and one row per phone.
+  function getJSON(path) {
+    return fetch(SYNC_URL.replace(/\/+$/, '') + path, { headers: syncHeaders(), cache: 'no-store' }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    });
+  }
+
   function loadHistory(force) {
     if (!canSync() || !isAdmin() || hist.loading) return;
     if (!force && Date.now() - hist.at < 15000) return;
     hist.loading = true;
-    fetch(SYNC_URL.replace(/\/+$/, '') + '/log?limit=50', { headers: { 'Authorization': 'Bearer ' + auth.token }, cache: 'no-store' })
-      .then(function (res) {
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return res.json();
-      })
-      .then(function (data) {
-        hist.items = data && Array.isArray(data.log) ? data.log : [];
+    Promise.all([getJSON('/log?limit=50'), getJSON('/devices').catch(function () { return null; })])
+      .then(function (r) {
+        hist.items = r[0] && Array.isArray(r[0].log) ? r[0].log : [];
+        hist.devices = r[1] && Array.isArray(r[1].devices) ? r[1].devices : null;
         hist.error = false;
       }, function () {
         hist.error = true;
@@ -605,7 +691,7 @@
     });
     var html = tab === 'chapters' ? viewChapters() : tab === 'tests' ? viewTests() : tab === 'progress' ? viewProgress() :
       tab === 'tips' ? viewTips() : viewToday();
-    app.innerHTML = html;
+    app.innerHTML = syncBanner() + html;
   }
 
   function viewLogin() {
@@ -640,11 +726,16 @@
         return null;
       }
       return sha256Hex(user + ':' + pass + ':' + SYNC_SALT).then(function (token) {
+        // The sync token is always derived from this login, never reused from an earlier one.
         auth = { user: match.user, role: match.role, token: token };
         try { localStorage.setItem(AUTH_KEY, JSON.stringify(auth)); } catch (e) { /* stays logged in until reload */ }
         ui.loginError = null;
         ui.answers = {};
+        hist = { items: null, at: 0, loading: false, error: false };
         sync.state = 'start';
+        sync.at = null;
+        restampPending();
+        writeLocal();
         location.hash = '#today';
         render();
         window.scrollTo(0, 0);
@@ -655,6 +746,12 @@
 
   function doLogout(skipConfirm) {
     if (!skipConfirm && !window.confirm('Log out on this phone? Ticks and marks stay saved.')) return;
+    if (hasDirty() && canSync()) toast('Saving your changes first…');
+    flushThen(finishLogout);
+  }
+
+  // Unsent changes stay on the phone and are sent (and win) after the next login.
+  function finishLogout() {
     clearTimeout(sync.timer);
     sync.timer = null;
     auth = null;
@@ -1010,7 +1107,8 @@
 
   function viewProgress() {
     var st = stats();
-    var h = '<header class="pagehead"><h1>Progress</h1><p>' + esc(fmtLong(today)) + '</p>' + syncLine() + '</header>';
+    var h = '<header class="pagehead"><h1>Progress</h1><p>' + esc(fmtLong(today)) + '</p>' +
+      (syncOn() ? '<p class="syncline syncdiag" data-syncdiag aria-live="polite">' + esc(syncDiagText()) + '</p>' : '') + '</header>';
 
     var overallPct = Math.round(st.doneCount / st.total * 100);
     h += '<div class="card"><div class="subjsum"><div><b>Board chapters done</b><div class="small muted">' + BOARD_SUBJECTS.length + ' board subjects</div></div>' +
@@ -1083,15 +1181,45 @@
         : '<p class="small muted" style="margin:0">To restore a backup, ask your parent to log in.</p>') +
       '</div>';
 
+    h += syncSection();
+
     h += '<h2 class="section">👤 Account</h2><div class="card subjsum"><div><b>' + esc(auth.user) + '</b>' +
       '<div class="small muted">' + (isAdmin() ? 'Parent' : 'Student') + ' · logged in on this phone</div></div>' +
       '<button type="button" class="btn small ghost" data-action="logout">Log out</button></div>';
-    if (syncOn() && (!auth.token || sync.state === 'auth')) {
-      h += '<div class="card stack" style="margin-top:12px"><p class="small" style="margin:0">' +
-        'To sync with the other phone, log in again once on this phone. Ticks and marks stay saved.</p>' +
-        '<button type="button" class="btn block" data-action="relogin">🔄 Log in again to sync</button></div>';
-    }
     return h;
+  }
+
+  function uaLabel(ua) {
+    ua = String(ua || '');
+    var os = /Android/.test(ua) ? 'Android' : /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' :
+      /Windows/.test(ua) ? 'Windows' : /Mac OS/.test(ua) ? 'Mac' : 'Other';
+    var br = /EdgA?\//.test(ua) ? 'Edge' : /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /CriOS|Chrome\//.test(ua) ? 'Chrome' :
+      /FxiOS|Firefox/.test(ua) ? 'Firefox' : /Safari/.test(ua) ? 'Safari' : '';
+    return os + (br ? ' ' + br : '');
+  }
+
+  function agoText(ms) {
+    var m = Math.round((Date.now() - ms) / 60000);
+    if (m < 2) return 'just now';
+    if (m < 60) return m + ' min ago';
+    if (m < 1440) return Math.round(m / 60) + ' h ago';
+    return plural(Math.round(m / 1440), 'day') + ' ago';
+  }
+
+  // Sync status for this phone (both logins) and, for the admin, the last contact of every phone.
+  function syncSection() {
+    if (!syncOn()) return '';
+    var h = '<h2 class="section">🔄 Sync</h2><div class="card"><p class="syncdiag" style="margin:0" data-syncdiag>' + esc(syncDiagText()) + '</p>';
+    if (isAdmin() && hist.devices && hist.devices.length) {
+      h += '<ul class="history">' + hist.devices.map(function (d) {
+        var who = d.role === 'student' ? 'Hansika' : d.role === 'admin' ? 'Admin' : 'Wrong or old login';
+        var ok = d.status === 200;
+        return '<li><b>' + (ok ? '✅ ' : '⚠️ ') + esc(who) + ' · ' + esc(uaLabel(d.ua)) + '</b><div class="small muted">' +
+          esc((d.app ? 'app ' + d.app : 'old app – reload it') + ' · last contact ' + agoText(Number(d.lastSeen)) +
+            (ok ? '' : ' · refused (' + d.status + ') – log in again on that phone')) + '</div></li>';
+      }).join('') + '</ul><p class="note">Phones that contacted the sync server in the last 30 days. A phone that never appears here is not syncing.</p>';
+    }
+    return h + '</div>';
   }
 
   // ---------- backup ----------
