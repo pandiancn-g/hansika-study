@@ -893,6 +893,7 @@
       var ids = plan.chapters.filter(function (id) { return CH[id] && !CH[id].optional; });
       var left = ids.filter(function (id) { return !isDone(id); }).length;
       h += '<h2 class="section">📚 What to learn today <small>' + esc(plan.label) + '</small></h2>';
+      if (plan.note) h += '<div class="card empty">' + esc(plan.note) + '</div>';
       if (left === 0 && ids.length) h += '<div class="done-all">🎉 All done for today – brilliant!</div>';
       plan.tests.forEach(function (tid) { h += paperCard(TEST[tid]); });
       ids.forEach(function (id) {

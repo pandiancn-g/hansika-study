@@ -87,6 +87,33 @@ NOT_IN_BOARD = {
 }
 
 
+# Hansika had school exams until Wed 9 Dec, so the chapters still open from
+# 3-9 Dec were re-planned from Thu 10 Dec. Each moved chapter lists its new
+# plan dates in order; it is removed from its old days and its due date
+# becomes the last new date. Exam days show their note instead of chapters.
+EXAM_DAYS = {
+    "2026-12-08": "School exam today – no app study. All the best! 🍀",
+    "2026-12-09": "School exam today – no app study. The plan starts again on Thu 10 Dec.",
+}
+RESCHEDULE = {
+    ("Mathematics", "Ch 3 Pair of Linear Equations"): ["2026-12-10"],
+    ("Science", "Ch 1 Chemical Reactions and Equations"): ["2026-12-10"],
+    ("French", "Leçon 2 Après le bac"): ["2026-12-10"],
+    ("Mathematics", "Ch 4 Quadratic Equations"): ["2026-12-11", "2026-12-12"],
+    ("Science", "Ch 2 Acids, Bases and Salts"): ["2026-12-11"],
+    ("French", "Grammar: Verbs, all tenses"): ["2026-12-11"],
+    ("English", "Poem: Dust of Snow"): ["2026-12-11"],
+    ("French", "Leçon 3 Chercher du travail"): ["2026-12-12"],
+    ("AI", "Part A Unit 2: Self-Management Skills-II"): ["2026-12-12"],
+    ("AI", "Part A Unit 3: ICT Skills-II"): ["2026-12-12"],
+    ("Social Science", "History: Nationalism in India"): ["2026-12-13"],
+    ("French", "Grammar: Pronouns (COD, COI, y, en, toniques)"): ["2026-12-13"],
+    ("Science", "Ch 5 Life Processes"): ["2026-12-16"],
+    ("French", "Writing: Informal letter"): ["2026-12-26"],
+}
+TEST_MOVES = {"t2": "2026-12-13"}
+
+
 def iso(value):
     if isinstance(value, dt.datetime):
         value = value.date()
@@ -310,6 +337,50 @@ def read_plan(ws, chapters, tests):
     return days, note
 
 
+def study_on_label(dates):
+    days = [dt.date.fromisoformat(d) for d in dates]
+    month = days[-1].strftime("%b")
+    if len(days) > 1 and (days[-1] - days[0]).days == len(days) - 1:
+        return f"{days[0].day}\u2013{days[-1].day} {month}"
+    return ", ".join(f"{d.day} {d.strftime('%b')}" for d in days)
+
+
+def apply_reschedule(chapters, plan, tests):
+    by_name = {(ch["subject"], ch["name"]): ch for ch in chapters}
+    by_date = {day["date"]: day for day in plan}
+    order = {name: i for i, (name, *_rest) in enumerate(SUBJECTS)}
+    touched = set()
+    for key, dates in RESCHEDULE.items():
+        ch = by_name.get(key)
+        assert ch and not ch.get("optional"), f"reschedule: unknown board chapter {key}"
+        assert dates == sorted(dates) and all(d in by_date for d in dates), (key, dates)
+        assert not set(dates) & set(EXAM_DAYS), (key, dates)
+        for day in plan:
+            if ch["id"] in day["chapters"]:
+                day["chapters"].remove(ch["id"])
+                touched.add(day["date"])
+        for d in dates:
+            by_date[d]["chapters"].append(ch["id"])
+            touched.add(d)
+        ch["due"] = dates[-1]
+        ch["studyOn"] = study_on_label(dates)
+    for tid, date in TEST_MOVES.items():
+        test = next(t for t in tests if t["id"] == tid)
+        for day in plan:
+            if tid in day["tests"]:
+                day["tests"].remove(tid)
+        by_date[date]["tests"].append(tid)
+        test["date"] = date
+    for date, note in EXAM_DAYS.items():
+        day = by_date[date]
+        day["chapters"], day["tests"], day["note"] = [], [], note
+    subject_of = {ch["id"]: ch["subject"] for ch in chapters}
+    moved = {by_name[key]["id"] for key in RESCHEDULE}
+    for date in touched:
+        # Moved chapters are older material, so they come first within their subject.
+        by_date[date]["chapters"].sort(key=lambda cid: (order[subject_of[cid]], cid not in moved))
+
+
 def read_boards(wb):
     boards = []
     try:
@@ -337,6 +408,7 @@ def main():
     mark_optional(chapters)
     tests = read_tests(wb["Test marks"])
     plan, plan_note = read_plan(wb["Daily plan"], chapters, tests)
+    apply_reschedule(chapters, plan, tests)
     boards = read_boards(wb)
 
     data = {
