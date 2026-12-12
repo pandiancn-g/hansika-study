@@ -95,12 +95,13 @@ EXAM_DAYS = {
     "2026-12-08": "School exam today – no app study. All the best! 🍀",
     "2026-12-09": "School exam today – no app study. The plan starts again on Thu 10 Dec.",
 }
+#
+# After the pre-board (Science 25.5/80, Maths 32.5/80) Science and Maths run
+# every day from 13 Dec, Science first, with big chapters over two days.
 RESCHEDULE = {
     ("Mathematics", "Ch 3 Pair of Linear Equations"): ["2026-12-10"],
-    ("Science", "Ch 1 Chemical Reactions and Equations"): ["2026-12-10"],
     ("French", "Leçon 2 Après le bac"): ["2026-12-10"],
     ("Mathematics", "Ch 4 Quadratic Equations"): ["2026-12-11", "2026-12-12"],
-    ("Science", "Ch 2 Acids, Bases and Salts"): ["2026-12-11"],
     ("French", "Grammar: Verbs, all tenses"): ["2026-12-11"],
     ("English", "Poem: Dust of Snow"): ["2026-12-11"],
     ("French", "Leçon 3 Chercher du travail"): ["2026-12-12"],
@@ -108,9 +109,35 @@ RESCHEDULE = {
     ("AI", "Part A Unit 3: ICT Skills-II"): ["2026-12-12"],
     ("Social Science", "History: Nationalism in India"): ["2026-12-13"],
     ("French", "Grammar: Pronouns (COD, COI, y, en, toniques)"): ["2026-12-13"],
-    ("Science", "Ch 5 Life Processes"): ["2026-12-16"],
     ("French", "Writing: Informal letter"): ["2026-12-26"],
+    ("English", "Footprints: A Question of Trust"): ["2026-12-19"],
+    ("English", "Footprints: Bholi"): ["2026-12-30"],
+    ("Science", "Ch 1 Chemical Reactions and Equations"): ["2026-12-13"],
+    ("Science", "Ch 2 Acids, Bases and Salts"): ["2026-12-14"],
+    ("Science", "Ch 5 Life Processes"): ["2026-12-15", "2026-12-16"],
+    ("Science", "Ch 6 Control and Coordination"): ["2026-12-17"],
+    ("Science", "Ch 3 Metals and Non-metals"): ["2026-12-18"],
+    ("Science", "Ch 4 Carbon and its Compounds"): ["2026-12-20", "2026-12-21"],
+    ("Science", "Ch 7 How do Organisms Reproduce"): ["2026-12-22"],
+    ("Science", "Ch 8 Heredity (Mendel and sex determination only)"): ["2026-12-23"],
+    ("Science", "Ch 9 Light: Reflection and Refraction"): ["2026-12-24", "2026-12-25"],
+    ("Science", "Ch 10 The Human Eye and the Colourful World"): ["2026-12-26"],
+    ("Science", "Ch 11 Electricity"): ["2026-12-27", "2026-12-28"],
+    ("Science", "Ch 12 Magnetic Effects of Electric Current"): ["2026-12-29"],
+    ("Science", "Ch 13 Our Environment"): ["2026-12-29"],
+    ("Mathematics", "Ch 5 Arithmetic Progressions"): ["2026-12-14", "2026-12-15"],
+    ("Mathematics", "Ch 6 Triangles"): ["2026-12-16", "2026-12-17"],
+    ("Mathematics", "Ch 7 Coordinate Geometry"): ["2026-12-18"],
+    ("Mathematics", "Ch 8 Introduction to Trigonometry"): ["2026-12-19", "2026-12-20"],
+    ("Mathematics", "Ch 9 Some Applications of Trigonometry"): ["2026-12-21"],
+    ("Mathematics", "Ch 10 Circles"): ["2026-12-22"],
+    ("Mathematics", "Ch 11 Areas Related to Circles"): ["2026-12-23"],
+    ("Mathematics", "Ch 12 Surface Areas and Volumes"): ["2026-12-24", "2026-12-25"],
+    ("Mathematics", "Ch 13 Statistics"): ["2026-12-27", "2026-12-28"],
+    ("Mathematics", "Ch 14 Probability"): ["2026-12-29"],
 }
+PRACTICE_FROM = "2026-12-13"
+FIRST_SUBJECTS = ["Science", "Mathematics"]
 TEST_MOVES = {"t2": "2026-12-13"}
 
 
@@ -376,9 +403,31 @@ def apply_reschedule(chapters, plan, tests):
         day["chapters"], day["tests"], day["note"] = [], [], note
     subject_of = {ch["id"]: ch["subject"] for ch in chapters}
     moved = {by_name[key]["id"] for key in RESCHEDULE}
-    for date in touched:
+
+    def rank(cid):
+        subject = subject_of[cid]
+        first = FIRST_SUBJECTS.index(subject) if subject in FIRST_SUBJECTS else len(FIRST_SUBJECTS)
         # Moved chapters are older material, so they come first within their subject.
-        by_date[date]["chapters"].sort(key=lambda cid: (order[subject_of[cid]], cid not in moved))
+        return (first, order[subject], cid not in moved)
+
+    for date in touched:
+        by_date[date]["chapters"].sort(key=rank)
+
+
+def add_practice(chapters, plan):
+    by_id = {ch["id"]: ch for ch in chapters}
+    for day in plan:
+        if day["date"] < PRACTICE_FROM:
+            continue
+        parts = []
+        for subject in FIRST_SUBJECTS:
+            names = [by_id[cid]["name"] for cid in day["chapters"] if by_id[cid]["subject"] == subject]
+            if names:
+                label = "Maths" if subject == "Mathematics" else subject
+                parts.append(f"10 on {label} {' and '.join(names)}")
+        if parts:
+            day["practice"] = ("Past board questions: " + "; ".join(parts) +
+                               ". Tick \u2713 only after these.")
 
 
 def read_boards(wb):
@@ -409,6 +458,7 @@ def main():
     tests = read_tests(wb["Test marks"])
     plan, plan_note = read_plan(wb["Daily plan"], chapters, tests)
     apply_reschedule(chapters, plan, tests)
+    add_practice(chapters, plan)
     boards = read_boards(wb)
 
     data = {

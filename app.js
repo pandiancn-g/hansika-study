@@ -901,6 +901,7 @@
         var extra = c.due !== today ? 'study on ' + esc(c.studyOn) : (c.studyOn.indexOf('Dec') === -1 ? esc(c.studyOn) : '');
         h += chapterCard(c, extra);
       });
+      if (plan.practice) h += '<p class="tip">✍️ ' + esc(plan.practice) + '</p>';
       if (D.planNote) h += '<p class="tip">💡 ' + esc(D.planNote) + '</p>';
     } else {
       h += '<h2 class="section">📚 What to learn today</h2><div class="card empty">No plan for today.</div>';
