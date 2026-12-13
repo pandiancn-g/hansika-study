@@ -138,6 +138,31 @@ RESCHEDULE = {
 }
 PRACTICE_FROM = "2026-12-13"
 FIRST_SUBJECTS = ["Science", "Mathematics"]
+
+# Official CBSE papers in papers/<folder>/<n>-paper.pdf (and <n>-answers.pdf when CBSE
+# published a marking scheme). Maths every Saturday and Science every Sunday from 2 Jan;
+# the other subjects on Wednesdays and in the gaps between board exams. None = any free day.
+BOARD_PAPER_SOURCES = {
+    1: "Sample paper 2026-27",
+    2: "Board paper 2026",
+    3: "Board paper 2026 (second exam)",
+    4: "Board paper 2025",
+    5: "Board paper 2024",
+    6: "Board paper 2023",
+}
+BOARD_PAPERS = [
+    # subject, folder, out of, has sample paper, dates for papers 1..n
+    ("Mathematics", "maths", 80, True,
+     ["2027-01-02", "2027-01-09", "2027-01-16", "2027-01-23", "2027-01-30", "2027-02-06"]),
+    ("Science", "science", 80, True,
+     ["2027-01-03", "2027-01-10", "2027-01-17", "2027-01-24", "2027-01-31", "2027-02-07"]),
+    ("English", "english", 80, True, ["2027-01-06", "2027-02-03", "2027-02-25", None, None, None]),
+    ("Social Science", "social-science", 80, True,
+     ["2027-01-13", "2027-02-10", "2027-02-28", "2027-03-02", "2027-03-07", None]),
+    ("French", "french", 80, True,
+     ["2027-01-20", "2027-02-27", "2027-03-01", "2027-03-03", "2027-03-04", None]),
+    ("AI", "ai", 50, False, ["2027-01-27", "2027-02-23", None, None, None]),
+]
 TEST_MOVES = {"t2": "2026-12-13"}
 
 
@@ -430,6 +455,27 @@ def add_practice(chapters, plan):
                                ". Tick \u2713 only after these.")
 
 
+def board_papers():
+    papers = []
+    for subject, folder, out_of, has_sample, dates in BOARD_PAPERS:
+        for n, date in enumerate(dates, start=1):
+            source = BOARD_PAPER_SOURCES[n if has_sample else n + 1]
+            paper = f"papers/{folder}/{n}-paper.pdf"
+            answers = f"papers/{folder}/{n}-answers.pdf"
+            assert (HERE / paper).exists(), paper
+            papers.append({
+                "id": f"bp-{folder}-{n}",
+                "subject": subject,
+                "n": n,
+                "date": date,
+                "chapters": f"Paper {n}: official CBSE {source}",
+                "outOf": out_of,
+                "paper": paper,
+                "answers": answers if (HERE / answers).exists() else None,
+            })
+    return papers
+
+
 def read_boards(wb):
     boards = []
     try:
@@ -471,6 +517,7 @@ def main():
         "chapters": chapters,
         "plan": plan,
         "tests": tests,
+        "boardPapers": board_papers(),
         "boards": boards,
     }
     body = json.dumps(data, ensure_ascii=False, indent=1)

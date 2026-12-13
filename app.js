@@ -93,8 +93,11 @@
   D.chapters.forEach(function (c) { CH[c.id] = c; });
   var PLAN = {};
   D.plan.forEach(function (p) { PLAN[p.date] = p; });
+  // Official CBSE board papers use the same 'test:<id>' marks as the December practice tests.
+  var BOARD_PAPERS = D.boardPapers || [];
+  var ALL_TESTS = D.tests.concat(BOARD_PAPERS);
   var TEST = {};
-  D.tests.forEach(function (t) { TEST[t.id] = t; });
+  ALL_TESTS.forEach(function (t) { TEST[t.id] = t; });
   // Optional chapters (school-only subjects and lessons outside the board syllabus) stay tickable
   // on the Chapters screen but are left out of Today, Catch up, points and board progress.
   var BOARD_CH = D.chapters.filter(function (c) { return !c.optional; });
@@ -601,7 +604,7 @@
     var plannedDone = planned.filter(function (c) { return isDone(c.id); }).length;
     var overdue = BOARD_CH.filter(function (c) { return c.due < today && !isDone(c.id); })
       .sort(function (a, b) { return a.due < b.due ? -1 : a.due > b.due ? 1 : 0; });
-    var marked = D.tests.filter(function (t) { return S.marks[t.id] !== undefined; });
+    var marked = ALL_TESTS.filter(function (t) { return S.marks[t.id] !== undefined; });
     var testPoints = 0;
     var pctSum = 0;
     marked.forEach(function (t) {
@@ -610,8 +613,10 @@
       testPoints += p >= 75 ? 20 : p >= 55 ? 10 : 0;
     });
     var points = doneCount * 10 + testPoints;
-    var nextPaper = D.tests.filter(function (t) { return t.date >= today && S.marks[t.id] === undefined; })[0] || null;
-    var lastTest = marked.slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }).pop() || null;
+    var byDate = function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; };
+    var nextPaper = ALL_TESTS.filter(function (t) { return t.date && t.date >= today && S.marks[t.id] === undefined; })
+      .sort(byDate)[0] || null;
+    var lastTest = marked.filter(function (t) { return t.date; }).sort(byDate).pop() || null;
     var nextBoard = D.boards.filter(function (b) { return b.date >= today; })[0] || null;
     return {
       doneCount: doneCount,
@@ -647,7 +652,7 @@
   }
 
   function nextPaperText(t) {
-    if (!t) return 'All December papers done';
+    if (!t) return 'All papers done';
     return short(t.subject) + ' – ' + fmtShort(t.date) + ' (' + inDays(diffDays(today, t.date)) + ')';
   }
 
@@ -846,8 +851,8 @@
       ? '<a class="btn small' + (isAdmin() ? '' : ' secondary') + '" href="#tests">' + (isAdmin() ? 'Enter marks' : 'See tests') + '</a>'
       : '<span class="pct ' + pctClass(p) + '">' + p + '%</span>';
     return '<div class="card paper-card"><div class="body"><span class="tag" style="--c:#E39400">📝 Paper</span>' +
-      '<div class="name" style="font-weight:800;font-size:18px">' + esc(short(t.subject)) + '</div>' +
-      '<div class="meta small muted">' + esc(t.chapters) + ' · out of ' + t.outOf + '</div></div>' + right + '</div>';
+      '<div class="name" style="font-weight:800;font-size:18px">' + esc(short(t.subject)) + (t.paper ? ' ' + t.n : '') + '</div>' +
+      '<div class="meta small muted">' + esc(t.chapters) + ' · out of ' + t.outOf + '</div>' + paperLinks(t, isAdmin()) + '</div>' + right + '</div>';
   }
 
   function viewToday() {
@@ -904,14 +909,27 @@
       if (plan.practice) h += '<p class="tip">✍️ ' + esc(plan.practice) + '</p>';
       if (D.planNote) h += '<p class="tip">💡 ' + esc(D.planNote) + '</p>';
     } else {
-      h += '<h2 class="section">📚 What to learn today</h2><div class="card empty">No plan for today.</div>';
+      var papersToday = BOARD_PAPERS.filter(function (t) { return t.date === today; });
+      h += '<h2 class="section">📚 What to do today</h2>';
+      if (papersToday.length) {
+        papersToday.forEach(function (t) { h += paperCard(t); });
+        h += '<p class="tip">⏱️ Write it in 3 hours with no book, like the real exam. Then learn every question you lost.</p>';
+      } else {
+        h += '<div class="card empty">No paper or new chapter today.</div>';
+      }
       var upcoming = D.plan.filter(function (p) { return p.date > today; })[0];
+      var nextBp = BOARD_PAPERS.filter(function (t) { return t.date && t.date > today; })
+        .sort(function (a, b) { return a.date < b.date ? -1 : 1; })[0];
       if (upcoming) {
         h += '<h2 class="section">⏭️ Coming up <small>' + esc(fmtShort(upcoming.date)) + ' (' + inDays(diffDays(today, upcoming.date)) + ')</small></h2>';
         upcoming.tests.forEach(function (tid) { h += paperCard(TEST[tid]); });
         upcoming.chapters.forEach(function (id) { if (CH[id] && !CH[id].optional) h += chapterCard(CH[id], ''); });
       } else {
-        h += '<p class="tip">The December plan is finished. Keep revising and tick anything left below. 🌟</p>';
+        if (!papersToday.length) h += '<p class="tip">The December plan is finished. Revise the questions you lost in the last paper and tick anything left below. 🌟</p>';
+        if (nextBp) {
+          h += '<h2 class="section">⏭️ Next board paper <small>' + esc(fmtShort(nextBp.date)) + ' (' + inDays(diffDays(today, nextBp.date)) + ')</small></h2>';
+          h += paperCard(nextBp);
+        }
       }
     }
 
@@ -1002,11 +1020,28 @@
       : avg >= TARGET ? 'Above the 75% target – great going! 🎉'
         : (TARGET - avg) + '% below the 75% target – you can close the gap.';
     return '<div class="subjsum"><div><b>Average so far</b><div class="small muted">' +
-      plural(st.marked.length, 'paper') + ' marked of ' + D.tests.length + '</div></div>' +
+      plural(st.marked.length, 'paper') + ' marked of ' + ALL_TESTS.length + '</div></div>' +
       '<span class="pct ' + cls + '">' + (avg === null ? '–' : avg + '%') + '</span></div>' +
       '<div class="avgbar"><i style="width:' + fill + '%;background:' + bg + '"></i>' +
       '<div class="target" style="left:' + TARGET + '%"><span>Target 75%</span></div></div>' +
-      '<div class="small">' + esc(line) + '</div>';
+      '<div class="small">' + esc(line) + '</div>' + boardChartHTML();
+  }
+
+  function boardChartHTML() {
+    if (!BOARD_PAPERS.some(function (t) { return S.marks[t.id] !== undefined; })) return '';
+    var h = '<div class="bpchart"><div class="small muted" style="margin-bottom:4px"><b>Board papers by subject</b> · dashed line = 75%</div>';
+    BOARD_SUBJECTS.forEach(function (s) {
+      var papers = BOARD_PAPERS.filter(function (t) { return t.subject === s.name; });
+      if (!papers.length) return;
+      h += '<div class="bprow"><span class="nm" style="color:' + color(s.name) + '">' + esc(short(s.name)) + '</span>';
+      papers.forEach(function (t) {
+        var p = testPct(t);
+        h += '<span class="bpcol" title="Paper ' + t.n + '"><i class="' + pctClass(p) + '" style="height:' + (p === null ? 0 : Math.min(100, p)) + '%"></i>' +
+          '<b>' + (p === null ? t.n : p + '%') + '</b></span>';
+      });
+      h += '</div>';
+    });
+    return h + '</div>';
   }
 
   function viewTests() {
@@ -1015,27 +1050,53 @@
       (admin ? 'Type the mark from the corrected paper.' : 'Marks are entered by your parent.') + '</p>' + syncLine() + '</header>';
     h += '<div class="card" id="testsummary">' + testSummaryHTML() + '</div>';
     h += '<p class="tip">Points: 75% or more = +20 ⭐ · 55–74% = +10 ⭐</p>';
-    D.tests.forEach(function (t) {
-      var m = S.marks[t.id];
-      var p = testPct(t);
-      var n = diffDays(today, t.date);
-      var status = m === undefined ? (n >= 0 ? '<span class="pill">' + inDays(n) + '</span>' : '<span class="pill">waiting for mark</span>') : '';
-      h += '<div class="card test" style="border-left:7px solid ' + color(t.subject) + '">' +
-        '<div><div class="when">' + esc(fmtShort(t.date)) + '</div><div class="subj">' + esc(t.subject) + '</div></div>' +
-        '<div>' + status + '</div>' +
-        '<div class="chs">' + esc(t.chapters) + '</div>' +
-        '<div class="markrow">' +
-        (admin
-          ? '<input type="number" inputmode="decimal" min="0" max="' + t.outOf + '" step="0.5" ' +
-            'data-mark="' + t.id + '" aria-label="Marks for ' + esc(t.subject) + ' ' + esc(fmtShort(t.date)) + '" placeholder="–" value="' +
-            (m === undefined ? '' : fmtMarks(m)) + '">'
-          : '<span class="markval" data-markval="' + t.id + '">' + (m === undefined ? '–' : fmtMarks(m)) + '</span>') +
-        '<span class="outof">/ ' + t.outOf + '</span>' +
-        '<span class="pct ' + pctClass(p) + '" data-pct="' + t.id + '">' + (p === null ? '–' : p + '%') + '</span></div>' +
-        '<div class="markerr" data-err="' + t.id + '" hidden></div>' +
-        '<div class="markby small muted" data-markby="' + t.id + '">' + esc(markByText(t.id)) + '</div></div>';
-    });
+    h += '<h2 class="section">📝 December practice tests</h2>';
+    D.tests.forEach(function (t) { h += testCard(t, admin); });
+    if (BOARD_PAPERS.length) {
+      h += '<h2 class="section">📄 Official CBSE board papers</h2>' +
+        '<p class="tip">Print the paper and write it in 3 hours, like the real exam. ' +
+        (admin ? 'Mark it with the Answers file, then type the mark here.' : 'Papa marks it with the official answers.') + '</p>';
+      BOARD_PAPERS.filter(function (t) { return t.date; }).forEach(function (t) { h += testCard(t, admin); });
+      var extra = BOARD_PAPERS.filter(function (t) { return !t.date; });
+      if (extra.length) {
+        h += '<h3 class="opt-subj">Extra papers – any free day</h3>';
+        extra.forEach(function (t) { h += testCard(t, admin); });
+      }
+    }
     return h;
+  }
+
+  function paperLinks(t, admin) {
+    if (!t.paper) return '';
+    return '<div class="paperlinks"><a class="btn small secondary" href="' + esc(t.paper) + '" target="_blank" rel="noopener">📄 Open paper</a>' +
+      (admin && t.answers ? '<a class="btn small ghost" href="' + esc(t.answers) + '" target="_blank" rel="noopener">✅ Answers</a>' : '') +
+      '</div>';
+  }
+
+  function testCard(t, admin) {
+    var m = S.marks[t.id];
+    var p = testPct(t);
+    var status = '';
+    if (m === undefined && t.date) {
+      var n = diffDays(today, t.date);
+      status = '<span class="pill">' + (n >= 0 ? inDays(n) : 'waiting for mark') + '</span>';
+    }
+    var label = t.paper ? short(t.subject) + ' ' + t.n : t.subject;
+    return '<div class="card test" style="border-left:7px solid ' + color(t.subject) + '">' +
+      '<div><div class="when">' + (t.date ? esc(fmtShort(t.date)) : 'Any day') + '</div><div class="subj">' + esc(label) + '</div></div>' +
+      '<div>' + status + '</div>' +
+      '<div class="chs">' + esc(t.chapters) + '</div>' +
+      paperLinks(t, admin) +
+      '<div class="markrow">' +
+      (admin
+        ? '<input type="number" inputmode="decimal" min="0" max="' + t.outOf + '" step="0.5" ' +
+          'data-mark="' + t.id + '" aria-label="Marks for ' + esc(label) + '" placeholder="–" value="' +
+          (m === undefined ? '' : fmtMarks(m)) + '">'
+        : '<span class="markval" data-markval="' + t.id + '">' + (m === undefined ? '–' : fmtMarks(m)) + '</span>') +
+      '<span class="outof">/ ' + t.outOf + '</span>' +
+      '<span class="pct ' + pctClass(p) + '" data-pct="' + t.id + '">' + (p === null ? '–' : p + '%') + '</span></div>' +
+      '<div class="markerr" data-err="' + t.id + '" hidden></div>' +
+      '<div class="markby small muted" data-markby="' + t.id + '">' + esc(markByText(t.id)) + '</div></div>';
   }
 
   function tipGroup(id, title, body) {
